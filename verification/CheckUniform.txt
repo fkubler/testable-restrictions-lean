@@ -1,0 +1,35 @@
+Equilibrium.Complexity.implementations :
+  TableReader ∧
+    (∀ (H S : Type) [inst : Fintype H] [inst_1 : Fintype S] (m : Model), Compiler H S m) ∧
+      (∀ (n : ℕ), Prepare (UniformD.design n) Model.general) ∧
+        (∀ (k n : ℕ), Prepare (Uniform.design k n) Model.general) ∧
+          (∀ (k : ℕ) (eu strict : Bool), Prepare (Uniform.highDesign k) (Model.separable eu strict)) ∧
+            (∀ (k n : ℕ) (eu strict : Bool), Prepare (UniformK.design k n) (Model.separable eu strict)) ∧
+              ∀ (k n : ℕ), Prepare (UniformN.design k n) Model.hidden
+Equilibrium.Complexity.classifications (source : Complete sat) (lp : PolynomialLP) :
+  (∀ (n : ℕ), Complete (market Bool (Equilibrium.Reductions.D.Replication.Goods n) Model.general)) ∧
+    (∀ (k n : ℕ),
+        Complete (market (TwoGoods.Agents k) (Equilibrium.ThreeAgents.Verifier.Replication.Goods n) Model.general)) ∧
+      (∀ (k : ℕ) (eu strict : Bool), Complete (market (TwoGoods.Agents k) Bool (Model.separable eu strict))) ∧
+        (∀ (k n : ℕ) (eu strict : Bool),
+            Complete (market (Bool ⊕ Fin k) (Equilibrium.Reductions.Pos ⊕ Fin n) (Model.separable eu strict))) ∧
+          ∀ (k n : ℕ),
+            Complete
+              (market (Equilibrium.Reductions.N.Large.People k) (Equilibrium.Reductions.N.Large.States n) Model.hidden)
+Equilibrium.Complexity.restrictions (source : Hard sat) (lp : PolynomialLP) :
+  (∀ (n : ℕ), Complete (restricted Model.general UnitMarket)) ∧
+    (∀ (k n : ℕ), Complete (restricted Model.general (Strong.Low k n))) ∧
+      (∀ (k : ℕ) (eu strict : Bool), Complete (restricted (Model.separable eu strict) (Strong.High k))) ∧
+        (∀ (n : ℕ) (eu strict : Bool), Complete (restricted (Model.separable eu strict) UnitMarket)) ∧
+          ∀ (k n : ℕ), Complete (restricted Model.hidden Hidden.Inverse)
+'Equilibrium.Complexity.implementations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilibrium.Complexity.classifications' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilibrium.Complexity.restrictions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilibrium.Complexity.UniformD.prepare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilibrium.Complexity.Uniform.prepare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilibrium.Complexity.Uniform.prepareHigh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilibrium.Complexity.UniformK.prepare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilibrium.Complexity.UniformN.prepare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilibrium.Complexity.Reader.tableReader' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilibrium.Complexity.compiler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilibrium.Complexity.Poly.single' depends on axioms: [propext, Classical.choice, Quot.sound]

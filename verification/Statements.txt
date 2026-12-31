@@ -1,0 +1,1010 @@
+Equilibrium.TwoDates.Data.theorem1 (e : Equilibrium.TwoDates.Data) (h : e.Positive) :
+  (Equilibrium.TwoDates.Rationalizes Equilibrium.TwoDates.WARE e ↔ Equilibrium.TwoDates.Four e.X e.Y e.a e.b e.c e.d) ∧
+    (Equilibrium.TwoDates.Rationalizes Equilibrium.TwoDates.GARP e ↔
+      Equilibrium.TwoDates.Four e.X e.Y e.a e.b e.c e.d ∨ Equilibrium.TwoDates.Extra e.X e.Y e.a e.b e.c e.d)
+Equilibrium.TwoDates.Data.corollary1 (e : Equilibrium.TwoDates.Data) (h : e.Positive) :
+  ¬Equilibrium.TwoDates.Rationalizes Equilibrium.TwoDates.WARE e ↔
+    Equilibrium.TwoDates.Blocked e.X e.Y (max 0 e.a) (max 0 e.b) (max 0 e.c) (max 0 e.d)
+Equilibrium.TwoDates.Data.theorem1_utility (e : Equilibrium.TwoDates.Data) (h : e.Positive) :
+  e.market.equilibrium ↔
+    Equilibrium.TwoDates.Four e.X e.Y e.a e.b e.c e.d ∨ Equilibrium.TwoDates.Extra e.X e.Y e.a e.b e.c e.d
+Equilibrium.TwoDates.Data.nonnegative_utility (e : Equilibrium.TwoDates.Data) :
+  e.market.equilibrium ↔
+    Equilibrium.TwoDates.Boundary e.X e.Y e.a e.b e.c e.d ∨
+      (e.Within e.a e.b ∨ e.Within e.c e.d) ∧ Equilibrium.TwoDates.Remainder e.X e.Y e.a e.b e.c e.d
+Equilibrium.Pairs.garp_iff_pairwise.{u_1} {T : Type u_1} {c : T → T → ℝ} (q x y : T → ℝ)
+  (rep : ∀ (i j : T), c i j = q i * x j + y j) : Equilibrium.GARP c ↔ Equilibrium.PairwiseGARP c
+Equilibrium.Pairs.sarp_iff_pairwise.{u_1} {T : Type u_1} {c : T → T → ℝ} (q x y : T → ℝ)
+  (rep : ∀ (i j : T), c i j = q i * x j + y j) : Equilibrium.Pairs.SARP c x y ↔ Equilibrium.Pairs.PairwiseSARP c x y
+Equilibrium.garp_iff_afriat.{u_1} {T : Type u_1} [Fintype T] (c : T → T → ℝ) : Equilibrium.GARP c ↔ Equilibrium.Afriat c
+Equilibrium.rational_iff_garp.{u_1, u_2} {T : Type u_1} {X : Type u_2} [Fintype T] [Preorder X] [TopologicalSpace X]
+  [Nonempty T] (D : Equilibrium.Budgets T X) (x : T → X) (hx : ∀ (t : T), x t ∈ D.domain) :
+  D.Rational x ↔ Equilibrium.GARP fun i j => D.cost i (x j)
+Equilibrium.System.midpoint.{u_1} {T : Type u_1} [Fintype T] (G : Equilibrium.System T) (ok : G.accepts) (t : T) :
+  ∃ z, ∀ b ∈ G.vertices, b.date = t → (b.atValue z ↔ G.marked b)
+Equilibrium.System.correct.{u_1} {T : Type u_1} [Fintype T] (G : Equilibrium.System T) : G.accepts ↔ ∃ u, G.models u
+Equilibrium.Market.graph_iff_garp.{u_1} {T : Type u_1} (M : Equilibrium.Market T) [Fintype T] :
+  M.lines.graph.accepts ↔
+    ∃ x y,
+      M.feasible x y ∧ (Equilibrium.GARP fun i j => M.D.cost i (x j)) ∧ Equilibrium.GARP fun i j => M.D.cost i (y j)
+Equilibrium.Market.theorem2.{u_1} {T : Type u_1} (M : Equilibrium.Market T) [Fintype T] [Nonempty T] :
+  M.lines.graph.accepts ↔ M.equilibrium
+Equilibrium.Market.finite_test.{u_1} {T : Type u_1} [Fintype T] [Nonempty T] (M : Equilibrium.Market T) :
+  M.equilibrium ↔ ∀ (i : T), M.lines.graph.stop i ∉ M.lines.graph.flood M.lines.graph.vertices.card
+Equilibrium.Lines.arc_count.{u_1} {T : Type u_1} [Fintype T] (D : Equilibrium.Lines T) :
+  D.graph.arcs.card ≤ 4 * Fintype.card T ^ 2
+Equilibrium.Lines.vertex_count.{u_1} {T : Type u_1} [Fintype T] (D : Equilibrium.Lines T) :
+  D.graph.vertices.card ≤ 2 * Fintype.card T + 8 * Fintype.card T ^ 2
+Equilibrium.Projection.Data.proposition1_utility {V I : Type} [Fintype I] [Fintype V] [Nonempty I] [Nonempty V]
+  (D : Equilibrium.Projection.Data V I) (hp : ∀ (t : V) (i : I), 0 < D.p t i) :
+  ∃ lo hi,
+    (∀ (t : V), lo t ≤ hi t) ∧
+      (∀ (t : V) (z : ℝ),
+          lo t ≤ z ∧ z ≤ hi t ↔
+            ∃ x ∈ Equilibrium.Projection.box (D.p t) (D.w t) (D.A t), (Equilibrium.Projection.dot D.v) x = z) ∧
+        ((D.lines lo hi).graph.accepts ↔
+          ∃ x,
+            (∀ (t : V), x t ∈ Equilibrium.Projection.box (D.p t) (D.w t) (D.A t)) ∧
+              (Equilibrium.Reductions.vectorBudgets D.p hp).Rational x ∧
+                (Equilibrium.Reductions.vectorBudgets D.p hp).Rational fun t => D.w t - x t)
+Equilibrium.Reductions.D.signed_to_four_goods {X C : Type} [Fintype X] [Fintype C]
+  (G : C → Equilibrium.Reductions.Pos → X × Bool) :
+  Finite (Subtype (Equilibrium.Reductions.D.Active (Equilibrium.Reductions.D.pathSystem G))) ∧
+    ((∃ x,
+        Equilibrium.Reductions.D.Feasible (Equilibrium.Reductions.D.rankingSystem G).ordinals.economy x ∧
+          Equilibrium.Reductions.D.GARP (Equilibrium.Reductions.D.rankingSystem G).ordinals.economy x) ↔
+      Equilibrium.Reductions.Selection.ThreeSAT G)
+Equilibrium.Reductions.D.Replication.signed_to_many_goods {X C : Type} [Fintype X] [Fintype C]
+  (G : C → Equilibrium.Reductions.Pos → X × Bool) (L : ℕ) (hL : 4 ≤ L) :
+  let A := (Equilibrium.Reductions.D.rankingSystem G).ordinals;
+  let n := L - 4;
+  Finite (Subtype (Equilibrium.Reductions.D.Active (Equilibrium.Reductions.D.pathSystem G))) ∧
+    Fintype.card (Equilibrium.Reductions.D.Replication.Goods n) = L ∧
+      (∀ (t : Subtype (Equilibrium.Reductions.D.Active (Equilibrium.Reductions.D.pathSystem G)))
+          (i : Equilibrium.Reductions.D.Replication.Goods n),
+          0 < Equilibrium.Reductions.D.Replication.prices n (A.economy.p t) i ∧
+            0 < Equilibrium.Reductions.D.Replication.supply A.economy n t i ∧
+              Equilibrium.Reductions.D.Replication.RatValue
+                  (Equilibrium.Reductions.D.Replication.prices n (A.economy.p t) i) ∧
+                Equilibrium.Reductions.D.Replication.RatValue
+                  (Equilibrium.Reductions.D.Replication.supply A.economy n t i)) ∧
+        (Equilibrium.Reductions.D.Replication.Economic A n ↔ Equilibrium.Reductions.Selection.ThreeSAT G)
+Equilibrium.ThreeAgents.Expanded.integer_regular {X C : Type} [Fintype X] [Fintype C]
+  (F : Equilibrium.ThreeAgents.Formula X C) (E : Type) [Fintype E] :
+  Equilibrium.ThreeAgents.Satisfiable F ↔
+    ∃ U,
+      (∀ (h : Equilibrium.ThreeAgents.Person ⊕ E), Equilibrium.ThreeAgents.Expanded.Regular (U h)) ∧
+        Equilibrium.ThreeAgents.Expanded.AtScale F Equilibrium.ThreeAgents.code E
+          (Equilibrium.ThreeAgents.Expanded.scale E) U
+Equilibrium.ThreeAgents.Expanded.integer_data {X C : Type} (F : Equilibrium.ThreeAgents.Formula X C) (E : Type)
+  [Fintype E] [Fintype X] [Fintype C] (t : Equilibrium.ThreeAgents.Date X C) (i : Equilibrium.ThreeAgents.Person) :
+  Equilibrium.ThreeAgents.Expanded.Bound 10 (Equilibrium.ThreeAgents.q t) ∧
+    Equilibrium.ThreeAgents.Expanded.Bound
+        (Equilibrium.ThreeAgents.Expanded.scale E * Equilibrium.ThreeAgents.Expanded.limit X C)
+        (Equilibrium.ThreeAgents.Expanded.scale E * Equilibrium.ThreeAgents.income F Equilibrium.ThreeAgents.code t i) ∧
+      Equilibrium.ThreeAgents.Expanded.Bound 14
+          (Equilibrium.ThreeAgents.Expanded.scale E * Equilibrium.ThreeAgents.Expanded.smallIncome E t) ∧
+        Equilibrium.ThreeAgents.Expanded.Bound
+            (Equilibrium.ThreeAgents.Expanded.scale E * Equilibrium.ThreeAgents.Expanded.limit X C +
+              ↑(Fintype.card E) * 4)
+            (Equilibrium.ThreeAgents.Expanded.scale E *
+              Equilibrium.ThreeAgents.Expanded.W' F Equilibrium.ThreeAgents.code E t) ∧
+          Equilibrium.ThreeAgents.Expanded.Bound
+            (Equilibrium.ThreeAgents.Expanded.scale E * Equilibrium.ThreeAgents.Expanded.limit X C +
+              ↑(Fintype.card E) * 4)
+            (Equilibrium.ThreeAgents.Expanded.scale E *
+              Equilibrium.ThreeAgents.Expanded.V' F Equilibrium.ThreeAgents.code E t)
+Equilibrium.ThreeAgents.Expanded.two_price_vectors {X C : Type} (t : Equilibrium.ThreeAgents.Date X C) :
+  Equilibrium.ThreeAgents.q t = 2 ∨ Equilibrium.ThreeAgents.q t = 10
+Equilibrium.CommonBeliefs.lemma1_eu.{u_2, u_3} {T : Type u_2} {S : Type u_3} [Fintype T] [Fintype S] {p π x : T → S → ℝ}
+  (hp : ∀ (t : T) (i : S), 0 < p t i) (hπ : ∀ (t : T) (i : S), 0 < π t i) (hx : ∀ (t : T) (i : S), 0 ≤ x t i) :
+  Equilibrium.CommonBeliefs.Supported (fun t i => p t i / π t i) x ↔
+    ∃ u,
+      Equilibrium.CommonBeliefs.Bernoulli u ∧ ∀ (t : T), Equilibrium.CommonBeliefs.Optimal (p t) (π t) (x t) fun x => u
+Equilibrium.CommonBeliefs.lemma1_additive.{u_2, u_3} {T : Type u_2} {S : Type u_3} [Fintype T] [Fintype S]
+  {p π x : T → S → ℝ} (hp : ∀ (t : T) (i : S), 0 < p t i) (hπ : ∀ (t : T) (i : S), 0 < π t i)
+  (hx : ∀ (t : T) (i : S), 0 ≤ x t i) :
+  (∃ μ,
+      (∀ (t : T), 0 < μ t) ∧ ∀ (t : T) (i : S) (r : T), x r i < x t i → μ t * (p t i / π t i) < μ r * (p r i / π r i)) ↔
+    ∃ u,
+      (∀ (i : S), Equilibrium.CommonBeliefs.Bernoulli (u i)) ∧
+        ∀ (t : T), Equilibrium.CommonBeliefs.Optimal (p t) (π t) (x t) u
+Equilibrium.CommonBeliefs.lemma1_eu_weak.{u_2, u_3} {T : Type u_2} {S : Type u_3} [Fintype T] [Fintype S]
+  {p π x : T → S → ℝ} (hp : ∀ (t : T) (i : S), 0 < p t i) (hπ : ∀ (t : T) (i : S), 0 < π t i)
+  (hx : ∀ (t : T) (i : S), 0 ≤ x t i) :
+  (∃ μ,
+      (∀ (t : T), 0 < μ t) ∧
+        ∀ (t : T) (i : S) (r : T) (j : S), x r j < x t i → μ t * (p t i / π t i) ≤ μ r * (p r j / π r j)) ↔
+    ∃ u,
+      Equilibrium.CommonBeliefs.IncreasingConcave u ∧
+        ∀ (t : T), Equilibrium.CommonBeliefs.Optimal (p t) (π t) (x t) fun x => u
+Equilibrium.CommonBeliefs.lemma1_additive_weak.{u_2, u_3} {T : Type u_2} {S : Type u_3} [Fintype T] [Fintype S]
+  {p π x : T → S → ℝ} (hp : ∀ (t : T) (i : S), 0 < p t i) (hπ : ∀ (t : T) (i : S), 0 < π t i)
+  (hx : ∀ (t : T) (i : S), 0 ≤ x t i) :
+  (∃ μ,
+      (∀ (t : T), 0 < μ t) ∧ ∀ (t : T) (i : S) (r : T), x r i < x t i → μ t * (p t i / π t i) ≤ μ r * (p r i / π r i)) ↔
+    ∃ u,
+      (∀ (i : S), Equilibrium.CommonBeliefs.IncreasingConcave (u i)) ∧
+        ∀ (t : T), Equilibrium.CommonBeliefs.Optimal (p t) (π t) (x t) u
+Equilibrium.Separable.proposition2 {p π : Equilibrium.Separable.Table} {r s x y z w : ℝ}
+  (m : Equilibrium.Separable.Model) (hp : ∀ (t i : Bool), 0 < p t i) (hπ : ∀ (t i : Bool), 0 < π t i)
+  (h : Equilibrium.Separable.Ratios (fun t i => p t i / π t i) r s) (hr : 0 < r) (rs : r < s)
+  (h1 : m = Equilibrium.Separable.Model.eu → 1 ≤ r) (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) (hw : 0 ≤ w) :
+  Equilibrium.Separable.Utilities m p π (Equilibrium.Separable.table x y z w) ↔
+    Equilibrium.Separable.OrderAt m r x y ∧
+      Equilibrium.Separable.OrderAt m s z w ∧ Equilibrium.Separable.Response x y z w
+Equilibrium.Separable.proposition3_utility {π : Equilibrium.Separable.Table} {r s : ℝ} (m : Equilibrium.Separable.Model)
+  (t t' : Equilibrium.Separable.Date) (hc : t.Consistent m r) (hc' : t'.Consistent m s) (rs : r < s)
+  (nonempty : t'.low m ≤ t'.high m) (hπ : ∀ (t i : Bool), 0 < π t i)
+  (h : Equilibrium.Separable.Ratios (fun d i => Equilibrium.Separable.table t.q 1 t'.q 1 d i / π d i) r s) :
+  Equilibrium.Separable.Market m π t t' ↔ Equilibrium.Separable.Tests m t t'
+Equilibrium.ThreeAgents.Expanded.integer_common {X C : Type} (F : Equilibrium.ThreeAgents.Formula X C) (E : Type)
+  [Fintype E] [Fintype X] [Fintype C] :
+  Equilibrium.ThreeAgents.Satisfiable F ↔
+    ∃ u,
+      Equilibrium.CommonBeliefs.Bernoulli u ∧
+        Equilibrium.ThreeAgents.Expanded.AtScale F Equilibrium.ThreeAgents.code E
+          (Equilibrium.ThreeAgents.Expanded.scale E) (Equilibrium.ThreeAgents.Expanded.common E u)
+Equilibrium.Reductions.K.More.signed_to_expected_utility {X C H L : Type} {strict : Prop} [Fintype L] [Fintype H]
+  [Fintype X] [Fintype C] (G : C → Equilibrium.Reductions.Pos → X × Bool) :
+  Equilibrium.Reductions.K.More.Rationalized H L (Equilibrium.Reductions.Reduction.mono G)
+      (Equilibrium.Reductions.K.powers Equilibrium.Reductions.K.rank)
+      (Equilibrium.Reductions.K.More.top (Equilibrium.Reductions.Reduction.Copy X C)
+        (Equilibrium.Reductions.Reduction.Row X C))
+      (1 / ↑(Fintype.card (Equilibrium.Reductions.Pos ⊕ L))) True strict ↔
+    Equilibrium.Reductions.Selection.ThreeSAT G
+Equilibrium.Reductions.K.More.signed_to_additive {X C H L : Type} {strict : Prop} [Fintype L] [Fintype H] [Fintype X]
+  [Fintype C] (G : C → Equilibrium.Reductions.Pos → X × Bool) :
+  Equilibrium.Reductions.K.More.Rationalized H L (Equilibrium.Reductions.Reduction.mono G)
+      (Equilibrium.Reductions.K.powers Equilibrium.Reductions.K.rank)
+      (Equilibrium.Reductions.K.More.top (Equilibrium.Reductions.Reduction.Copy X C)
+        (Equilibrium.Reductions.Reduction.Row X C))
+      1 False strict ↔
+    Equilibrium.Reductions.Selection.ThreeSAT G
+Equilibrium.Reductions.K.More.valid_data {X C H L : Type} [Fintype X] [Fintype C] [Fintype H] [Fintype L]
+  (F : C → Equilibrium.Reductions.Pos → X) (t : Equilibrium.Reductions.K.Node X C) (i : Equilibrium.Reductions.Pos ⊕ L)
+  (h : Bool ⊕ H) :
+  let p :=
+    Equilibrium.Reductions.K.More.newPrice F (Equilibrium.Reductions.K.powers Equilibrium.Reductions.K.rank)
+      (Equilibrium.Reductions.K.More.top X C) t i;
+  let s :=
+    Equilibrium.Reductions.K.More.supplyAll H F (Equilibrium.Reductions.K.powers Equilibrium.Reductions.K.rank)
+      (Equilibrium.Reductions.K.More.top X C) t i;
+  let w := Equilibrium.Reductions.K.More.wealth L t h;
+  (0 < p ∧ Equilibrium.Reductions.K.More.Fractional p) ∧
+    (0 < s ∧ Equilibrium.Reductions.K.More.Fractional s) ∧ 0 < w ∧ Equilibrium.Reductions.K.More.Fractional w
+Equilibrium.Reductions.K.More.principal_wealth {X C L : Type} [Fintype L] (t : Equilibrium.Reductions.K.Node X C)
+  (h : Bool ⊕ Empty) : Equilibrium.Reductions.K.More.wealth L t h = 1
+Equilibrium.CommonBeliefs.theorem7_eu.{u_2, u_4} {T : Type u_2} {H : Type u_4} [Fintype H] [Fintype T]
+  {p w : T → Bool → ℝ} {π : Bool → ℝ} (hH : 2 ≤ Fintype.card H) (hp : ∀ (t : T) (i : Bool), 0 < p t i)
+  (hπ : ∀ (i : Bool), 0 < π i) (hw : ∀ (t : T) (i : Bool), 0 ≤ w t i) :
+  Equilibrium.CommonBeliefs.Rational H p π w ↔
+    Equilibrium.CommonBeliefs.Ordered (Equilibrium.CommonBeliefs.adjusted p π) w
+Equilibrium.CommonBeliefs.theorem8_suff_eu.{u_2, u_3, u_4} {T : Type u_2} {S : Type u_3} {H : Type u_4} [Fintype H]
+  [Fintype T] [Fintype S] {p w : T → S → ℝ} {π : S → ℝ} (hH : Fintype.card T ≤ Fintype.card H)
+  (hp : ∀ (t : T) (i : S), 0 < p t i) (hπ : ∀ (i : S), 0 < π i) (hw : ∀ (t : T) (i : S), 0 ≤ w t i) :
+  Equilibrium.CommonBeliefs.Rational H p π w ↔
+    Equilibrium.CommonBeliefs.Ordered (Equilibrium.CommonBeliefs.adjusted p π) w
+Equilibrium.CommonBeliefs.theorem8_sharp_eu.{u_3, u_4} {S : Type u_3} {H : Type u_4} [Fintype H] [Fintype S] {n : ℕ}
+  (hne : 0 < Fintype.card H) (hlt : Fintype.card H < n) {e m c : S} (hem : e ≠ m) (hec : e ≠ c) (hmc : m ≠ c)
+  {π : S → ℝ} (hπ : ∀ (i : S), 0 < π i) :
+  ∃ p w,
+    (∀ (i : S), 0 < p i) ∧
+      (∀ (t : Fin n) (i : S), 0 < w t i) ∧
+        Equilibrium.CommonBeliefs.Ordered (Equilibrium.CommonBeliefs.adjusted (fun x => p) π) w ∧
+          ¬Equilibrium.CommonBeliefs.Rational H (fun x => p) π w
+Equilibrium.Reductions.Reduction.signed_to_eu {X C : Type} [Fintype X] [Fintype C]
+  (F : C → Equilibrium.Reductions.Pos → X × Bool) :
+  Equilibrium.CommonBeliefs.Rational Bool
+      (fun t i =>
+        Equilibrium.Reductions.N.price (Equilibrium.Reductions.Reduction.mono F)
+            (Equilibrium.Reductions.Reduction.scale (Equilibrium.Reductions.Reduction.rank X C)) t i /
+          3)
+      (fun x => 1 / 3)
+      (Equilibrium.Reductions.N.supply (Equilibrium.Reductions.Reduction.mono F)
+        (Equilibrium.Reductions.Reduction.scale (Equilibrium.Reductions.Reduction.rank X C))) ↔
+    Equilibrium.Reductions.Selection.ThreeSAT F
+Equilibrium.Reductions.Reduction.linear_size {X C : Type} [Fintype X] [Fintype C] :
+  Fintype.card
+        (Equilibrium.Reductions.N.Node (Equilibrium.Reductions.Reduction.Copy X C)
+          (Equilibrium.Reductions.Reduction.Row X C)) ≤
+      8 * Fintype.card X + 20 * Fintype.card C + 8 ∧
+    ∀
+      (g :
+        Equilibrium.Reductions.N.Group (Equilibrium.Reductions.Reduction.Copy X C)
+          (Equilibrium.Reductions.Reduction.Row X C)),
+      Equilibrium.Reductions.Reduction.rank X C g ≤ 9 * Fintype.card X + 15 * Fintype.card C + 9
+Equilibrium.Reductions.Reduction.data_bound {X C : Type} [Fintype X] [Fintype C]
+  (F : C → Equilibrium.Reductions.Pos → X × Bool)
+  (t :
+    Equilibrium.Reductions.N.Node (Equilibrium.Reductions.Reduction.Copy X C)
+      (Equilibrium.Reductions.Reduction.Row X C))
+  (i : Equilibrium.Reductions.Pos) :
+  let n := 9 * Fintype.card X + 15 * Fintype.card C + 9;
+  Equilibrium.Reductions.Reduction.Bounded n
+      (Equilibrium.Reductions.N.price (Equilibrium.Reductions.Reduction.mono F)
+          (Equilibrium.Reductions.Reduction.scale (Equilibrium.Reductions.Reduction.rank X C)) t i /
+        3) ∧
+    Equilibrium.Reductions.Reduction.Bounded n
+      (Equilibrium.Reductions.N.supply (Equilibrium.Reductions.Reduction.mono F)
+        (Equilibrium.Reductions.Reduction.scale (Equilibrium.Reductions.Reduction.rank X C)) t i)
+Equilibrium.Reductions.N.Large.signed_to_all_dimensions {X C : Type} [Fintype X] [Fintype C]
+  (G : C → Equilibrium.Reductions.Pos → X × Bool) (k n : ℕ) :
+  Equilibrium.CommonBeliefs.Rational (Equilibrium.Reductions.N.Large.People k)
+      (fun t i =>
+        Equilibrium.Reductions.N.Large.prices (Equilibrium.Reductions.Reduction.mono G) k n t i /
+          ↑(Fintype.card (Equilibrium.Reductions.N.Large.States n)))
+      (fun x => 1 / ↑(Fintype.card (Equilibrium.Reductions.N.Large.States n)))
+      (Equilibrium.Reductions.N.Large.stock (Equilibrium.Reductions.Reduction.mono G) k n) ↔
+    Equilibrium.Reductions.Selection.ThreeSAT G
+Equilibrium.Reductions.N.Large.dimensions (k n : ℕ) :
+  Fintype.card (Equilibrium.Reductions.N.Large.People k) = 2 + k ∧
+    Fintype.card (Equilibrium.Reductions.N.Large.States n) = 3 + n
+Equilibrium.Reductions.N.Large.positive {X C : Type} [Fintype X] [Fintype C] (F : C → Equilibrium.Reductions.Pos → X)
+  (k n : ℕ) (t : Equilibrium.Reductions.N.Node X C ⊕ Fin k) (i : Equilibrium.Reductions.N.Large.States n) :
+  0 < Equilibrium.Reductions.N.Large.prices F k n t i ∧ 0 < Equilibrium.Reductions.N.Large.stock F k n t i
+Equilibrium.Reductions.N.Large.strict_order {X C : Type} [Fintype X] [Fintype C]
+  (F : C → Equilibrium.Reductions.Pos → X) (k n : ℕ) (t : Equilibrium.Reductions.N.Node X C ⊕ Fin k)
+  (i j : Equilibrium.Reductions.N.Large.States n) (ne : i ≠ j) :
+  Equilibrium.Reductions.N.Large.prices F k n t i < Equilibrium.Reductions.N.Large.prices F k n t j ∧
+      Equilibrium.Reductions.N.Large.stock F k n t j < Equilibrium.Reductions.N.Large.stock F k n t i ∨
+    Equilibrium.Reductions.N.Large.prices F k n t j < Equilibrium.Reductions.N.Large.prices F k n t i ∧
+      Equilibrium.Reductions.N.Large.stock F k n t i < Equilibrium.Reductions.N.Large.stock F k n t j
+Equilibrium.CommonBeliefs.proposition4_eu.{u_3, u_4} {S : Type u_3} {H : Type u_4} [Fintype H] [Fintype S] {n : ℕ}
+  (hne : 0 < Fintype.card H) (hlt : Fintype.card H < n) {a b c : S} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
+  ∃ p w,
+    (∀ (t : Fin n) (i : S), 0 < p t i) ∧
+      (∀ (t : Fin n) (i : S), 0 < w t i) ∧
+        (∀ (z : ℝ), 0 < z → Equilibrium.CommonBeliefs.Ordered (Equilibrium.CommonBeliefs.adjusted p fun x => z) w) ∧
+          ∀ (π : S → ℝ), (∀ (i : S), 0 < π i) → ¬Equilibrium.CommonBeliefs.Rational H p π w
+Equilibrium.CommonBeliefs.unknown_two.{u_1, u_3} {T : Type u_1} {H : Type u_3} [Fintype H] [Fintype T]
+  {p w : T → Bool → ℝ} (hH : 2 ≤ Fintype.card H) (hp : ∀ (t : T) (i : Bool), 0 < p t i)
+  (hw : ∀ (t : T) (i : Bool), 0 ≤ w t i) :
+  Equilibrium.CommonBeliefs.Unknown H p w ↔ Equilibrium.CommonBeliefs.OrderLP p w
+Equilibrium.CommonBeliefs.unknown_many.{u_1, u_2, u_3} {T : Type u_1} {S : Type u_2} {H : Type u_3} [Fintype H]
+  [Fintype T] [Fintype S] {p w : T → S → ℝ} (hH : Fintype.card T ≤ Fintype.card H) (hp : ∀ (t : T) (i : S), 0 < p t i)
+  (hw : ∀ (t : T) (i : S), 0 ≤ w t i) : Equilibrium.CommonBeliefs.Unknown H p w ↔ Equilibrium.CommonBeliefs.OrderLP p w
+Equilibrium.CommonBeliefs.unknown_counterexample.{u_2, u_3} {S : Type u_2} {H : Type u_3} [Fintype H] [Fintype S]
+  {n : ℕ} (hne : 0 < Fintype.card H) (hlt : Fintype.card H < n) {a b c : S} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
+  ∃ p w,
+    (∀ (t : Fin n) (i : S), 0 < p t i) ∧
+      (∀ (t : Fin n) (i : S), 0 < w t i) ∧
+        Equilibrium.CommonBeliefs.OrderLP p w ∧ ¬Equilibrium.CommonBeliefs.Unknown H p w
+Equilibrium.CommonBeliefs.flexible.{u_1, u_2, u_3} {T : Type u_1} {S : Type u_2} {H : Type u_3} [Fintype H] [Nonempty H]
+  [Fintype T] [Fintype S] [Nonempty S] {p w : T → S → ℝ} (hp : ∀ (t : T) (i : S), 0 < p t i)
+  (hw : ∀ (t : T) (i : S), 0 ≤ w t i) :
+  ∃ π x u,
+    (∀ (t : T) (i : S), 0 < π t i) ∧
+      (∀ (t : T), ∑ i, π t i = 1) ∧
+        (∀ (a : H) (t : T) (i : S), 0 ≤ x a t i) ∧
+          (∀ (t : T) (i : S), ∑ a, x a t i = w t i) ∧
+            Equilibrium.CommonBeliefs.Bernoulli u ∧
+              ∀ (a : H) (t : T), Equilibrium.CommonBeliefs.Optimal (p t) (π t) (x a t) fun x => u
+Equilibrium.WeightGraph.graph_eu.{u_1, u_2} {V : Type u_1} {S : Type u_2} [Fintype V] [Fintype S] {p π x : V → S → ℝ}
+  (hp : ∀ (t : V) (i : S), 0 < p t i) (hπ : ∀ (t : V) (i : S), 0 < π t i) (hx : ∀ (t : V) (i : S), 0 ≤ x t i) :
+  Equilibrium.WeightGraph.Cycles true
+      (Equilibrium.WeightGraph.largest (fun t u a => x u a.2 < x t a.1) fun t u a =>
+        p t a.1 / π t a.1 / (p u a.2 / π u a.2)) ↔
+    ∃ f,
+      Equilibrium.CommonBeliefs.Bernoulli f ∧ ∀ (t : V), Equilibrium.CommonBeliefs.Optimal (p t) (π t) (x t) fun x => f
+Equilibrium.WeightGraph.graph_additive.{u_1, u_2} {V : Type u_1} {S : Type u_2} [Fintype V] [Fintype S]
+  {p π x : V → S → ℝ} (hp : ∀ (t : V) (i : S), 0 < p t i) (hπ : ∀ (t : V) (i : S), 0 < π t i)
+  (hx : ∀ (t : V) (i : S), 0 ≤ x t i) :
+  Equilibrium.WeightGraph.Cycles true
+      (Equilibrium.WeightGraph.largest (fun t u i => x u i < x t i) fun t u i => p t i / π t i / (p u i / π u i)) ↔
+    ∃ f,
+      (∀ (i : S), Equilibrium.CommonBeliefs.Bernoulli (f i)) ∧
+        ∀ (t : V), Equilibrium.CommonBeliefs.Optimal (p t) (π t) (x t) f
+Equilibrium.Elimination.claimO3.{u_1, u_2} {V : Type u_1} {A : Type u_2} [Fintype V] [Fintype A]
+  (valid : V → V → A → Prop) (w : V → V → A → ℝ) :
+  (∃ z, ∀ (i j : V) (a : A), valid i j a → w i j a < z j - z i) ↔
+    ∀ (i : V) (c : ℝ), Equilibrium.Elimination.AddWalk valid w i i c → c < 0
+Equilibrium.Elimination.eliminate_multipliers.{u_1, u_3, u_4} {V : Type u_1} {S : Type u_3} [Fintype V] [Fintype S]
+  [Nonempty S] {H : Type u_4} {p : V → S → ℝ} (hp : ∀ (t : V) (i : S), 0 < p t i) {x : H → V → S → ℝ}
+  (hx : ∀ (h : H) (t : V) (i : S), 0 ≤ x h t i) :
+  (∃ π,
+      (∀ (i : S), 0 < π i) ∧
+        ∑ i, π i = 1 ∧
+          ∀ (h : H),
+            ∃ f,
+              Equilibrium.CommonBeliefs.Bernoulli f ∧
+                ∀ (t : V), Equilibrium.CommonBeliefs.Optimal (p t) π (x h t) fun x => f) ↔
+    ∃ b,
+      ∀ (h : H) (t : V) (c : ℝ),
+        Equilibrium.Elimination.AddWalk (fun t r a => x h r a.2 < x h t a.1) (Equilibrium.Elimination.logWeight p b) t t
+            c →
+          c < 0
+Equilibrium.Elimination.short_walks.{u_1, u_2} {V : Type u_1} {A : Type u_2} {valid : V → V → A → Prop}
+  {w : V → V → A → ℝ} [Fintype V] :
+  (∀ (i : V) (c : ℝ), Equilibrium.Elimination.AddWalk valid w i i c → c < 0) ↔
+    ∀ (v : ℕ → V) (z : ℕ → ℝ) (n : ℕ),
+      0 < n → n ≤ Fintype.card V → Equilibrium.Elimination.Trace valid w v z n → v 0 = v n → z n < z 0
+Equilibrium.Elimination.equation20.{u_1, u_2} {V : Type u_1} {S : Type u_2} [DecidableEq S] {p : V → S → ℚ} [Fintype S]
+  [Fintype V] (hp : ∀ (t : V) (i : S), 0 < p t i) (x : V → S → ℝ) (b : S → ℝ) :
+  (∀ (t : V) (c : ℝ),
+      Equilibrium.Elimination.AddWalk (fun t r a => x r a.2 < x t a.1)
+          (Equilibrium.Elimination.logWeight (fun t i => ↑(p t i)) b) t t c →
+        c < 0) ↔
+    ∀ (t : V) (n : ℕ) (d : S → ℤ) (R : ℚ),
+      0 < n →
+        n ≤ Fintype.card V →
+          (∀ (k : S), -↑n ≤ d k ∧ d k ≤ ↑n) →
+            Equilibrium.Elimination.Entry p x t t n d R → Equilibrium.Elimination.dot d b < -Real.log ↑R
+Equilibrium.Elimination.fourier_motzkin.{u_2} {A : Type u_2} [Fintype A] (a rhs : A → ℝ) :
+  (∃ x, ∀ (i : A), a i * x < rhs i) ↔
+    (∀ (i : A), a i = 0 → 0 < rhs i) ∧ ∀ (i j : A), a i < 0 → 0 < a j → 0 < a j * rhs i + -a i * rhs j
+Equilibrium.Elimination.final_comparison (R : ℚ) (hr : 0 < R) : 0 < -Real.log ↑R ↔ R < 1
+Equilibrium.Partition.claimQ1_utility {n : ℕ} (a : Fin n → ℕ) (hn : 0 < n) (ha : ∀ (i : Fin n), 0 < a i) :
+  Equilibrium.Partition.UtilityMarket a ↔ Equilibrium.Partition.EqualPartition a
+Equilibrium.Partition.states_iff (L : List (Finset Equilibrium.Partition.Rect)) (x y : ℝ) :
+  (∃ R ∈ Equilibrium.Partition.states L, Equilibrium.Partition.Inside R x y) ↔ Equilibrium.Partition.reachable L x y
+Equilibrium.Partition.state_bound (L : List (Finset Equilibrium.Partition.Rect)) (M : ℕ)
+  (h :
+    ∀ R ∈ Equilibrium.Partition.states L,
+      Equilibrium.Partition.encode R.1 ∈ Equilibrium.Partition.grid M ×ˢ Equilibrium.Partition.grid M ∧
+        Equilibrium.Partition.encode R.2 ∈ Equilibrium.Partition.grid M ×ˢ Equilibrium.Partition.grid M) :
+  (Equilibrium.Partition.states L).card ≤ 16 * (M + 1) ^ 4
+Equilibrium.ThreePartition.proposition6.{u_1, u_2} {H : Type u_1} {K : Type u_2} [Fintype H] {a : H → ℕ} [LinearOrder K]
+  (D : Equilibrium.ThreePartition.Target a K) (ha : ∀ (i : H), 0 < a i)
+  (ord :
+    ∀ (i j : Equilibrium.ThreePartition.Date K),
+      Equilibrium.ThreePartition.prices D i < Equilibrium.ThreePartition.prices D j ↔
+        Equilibrium.ThreePartition.before i j) :
+  Equilibrium.ThreePartition.MarketPass D ↔ Equilibrium.ThreePartition.Nested D
+Equilibrium.ThreePartition.triple.{u_1} {H : Type u_1} {a : H → ℕ} {P Q : Finset H} (sub : Q ⊆ P) {B : ℕ} (hB : 0 < B)
+  (hw : Equilibrium.ThreePartition.weight a P = Equilibrium.ThreePartition.weight a Q + B)
+  (bounds : ∀ (h : H), B < 4 * a h ∧ 2 * a h < B) : Equilibrium.ThreePartition.weight a (P \ Q) = B ∧ (P \ Q).card = 3
+Equilibrium.Signs.Data.proposition7.{u_1, u_2, u_3} {H : Type u_1} {T : Type u_2} {X : Type u_3}
+  (D : Equilibrium.Signs.Data H T X) [Fintype H] [Fintype T] :
+  ∃ C,
+    (∀ (t : T), ∀ y ∈ C t, D.allowed t y) ∧
+      ((∃ x, (∀ (t : T), D.allowed t (x t)) ∧ D.pass x) ↔ ∃ y, (∀ (t : T), y t ∈ C t) ∧ D.pass y)
+Equilibrium.Signs.slack_iff.{u_4} {I : Type u_4} [Fintype I] (f : I → ℝ) (s : I → Fin 3) :
+  (∀ (i : I), Equilibrium.Signs.sign (f i) = s i) ↔
+    ∃ δ, 0 < δ ∧ δ ≤ 1 ∧ ∀ (i : I), Equilibrium.Signs.represents (s i) (f i) δ
+Equilibrium.Applications.paper_passes : Equilibrium.Applications.paperSample.market.equilibrium
+Equilibrium.Applications.tie_result :
+  ¬Equilibrium.TwoDates.Rationalizes Equilibrium.TwoDates.WARE Equilibrium.Applications.tie ∧
+    Equilibrium.Applications.tie.market.lines.graph.accepts ∧ Equilibrium.Applications.tie.market.equilibrium
+Equilibrium.Applications.blocked_rejected : ¬Equilibrium.Applications.blocked.market.lines.graph.accepts
+Equilibrium.Applications.subsamples {H S : Type} [Fintype H] [Fintype S] {n : ℕ} (hne : 0 < Fintype.card H)
+  (hlt : Fintype.card H < n) {e m c : S} (hem : e ≠ m) (hec : e ≠ c) (hmc : m ≠ c) {π : S → ℝ}
+  (hπ : ∀ (i : S), 0 < π i) :
+  ∃ p w,
+    (∀ (i : S), 0 < p i) ∧
+      (∀ (t : Fin n) (i : S), 0 < w t i) ∧
+        (∀ k ≤ Fintype.card H,
+            ∀ (f : Fin k → Fin n), Equilibrium.CommonBeliefs.Rational H (fun x => p) π fun t => w (f t)) ∧
+          ¬Equilibrium.CommonBeliefs.Rational H (fun x => p) π w
+Equilibrium.Projection.rank_iff_normalized_line.{u_1, u_2} {T : Type u_1} {G : Type u_2} (p : T → G → ℝ) (g₀ : G)
+  [Fintype T] (hp : ∀ (i : T), 0 < p i g₀) :
+  Equilibrium.Projection.rowRank (Matrix.of p) ≤ 2 ↔
+    ∃ base v q, base g₀ = 1 ∧ v g₀ = 0 ∧ ∀ (t : T) (g : G), Equilibrium.Projection.normal p g₀ t g = base g + q t * v g
+Equilibrium.Projection.proposition1_of_rank.{u_1, u_2} {T : Type u_1} {G : Type u_2} (p : T → G → ℝ) (g₀ : G)
+  [Fintype G] [Fintype T] (w : T → G → ℝ) (A B : T → ℝ) (hp : ∀ (i : T), 0 < p i g₀)
+  (hr : Equilibrium.Projection.rowRank (Matrix.of p) ≤ 2) (hw : ∀ (i : T), 0 ≤ w i) (ha : ∀ (i : T), 0 ≤ A i)
+  (hb : ∀ (i : T), 0 ≤ B i) (bal : ∀ (i : T), A i + B i = (Equilibrium.Projection.dot (p i)) (w i)) :
+  ∃ base v q lo hi,
+    (∀ (i : T) (g : G), p i g / p i g₀ = base g + q i * v g) ∧
+      (∀ (t : T), lo t ≤ hi t) ∧
+        (∀ (t : T) (z : ℝ),
+            lo t ≤ z ∧ z ≤ hi t ↔
+              ∃ x ∈ Equilibrium.Projection.box (p t) (w t) (A t), (Equilibrium.Projection.dot v) x = z) ∧
+          ({ q := q, A := fun i => A i / p i g₀, B := fun i => B i / p i g₀,
+                  W := fun i => (Equilibrium.Projection.dot v) (w i), lo := lo, hi := hi }.graph.accepts ↔
+            ∃ x,
+              (∀ (t : T), x t ∈ Equilibrium.Projection.box (p t) (w t) (A t)) ∧
+                (Equilibrium.GARP fun i j => (Equilibrium.Projection.dot (p i)) (x j)) ∧
+                  Equilibrium.GARP fun i j => (Equilibrium.Projection.dot (p i)) (w j - x j))
+Equilibrium.Fast.cross_size.{u_1} {T : Type u_1} [Fintype T] (D : Equilibrium.Lines T) :
+  (Equilibrium.Fast.crossArcs D).length ≤ 4 * Fintype.card T ^ 2
+Equilibrium.Fast.keys_size.{u_1} {T : Type u_1} [Fintype T] (D : Equilibrium.Lines T) :
+  (Equilibrium.Fast.keys D).length ≤ 2 * Fintype.card T + 8 * Fintype.card T ^ 2
+Equilibrium.Fast.paths.{u_1} {T : Type u_1} [Fintype T] (D : Equilibrium.Lines T) [LinearOrder T]
+  {l : List (Equilibrium.Bound T)} (perm : l.Perm (Equilibrium.Fast.keys D))
+  (hs : List.Pairwise Equilibrium.Fast.before l) (x y : Equilibrium.Bound T) :
+  Relation.ReflTransGen (fun i j => j ∈ Equilibrium.Fast.buckets (Equilibrium.Fast.sparse D l) i) x y ↔
+    Relation.ReflTransGen D.graph.edge x y
+Equilibrium.SortCost.time_bound.{u_1} {α : Type u_1} (R : α → α → Prop) [DecidableRel R] (L : List α) :
+  (Equilibrium.SortCost.sort R L).time ≤ 64 * (L.length + 1) * (L.length.log2 + 1)
+Equilibrium.SortCost.space_bound.{u_1} {α : Type u_1} (R : α → α → Prop) [DecidableRel R] (L : List α) :
+  (Equilibrium.SortCost.sort R L).space ≤ 64 * (L.length + 1)
+Equilibrium.KeyIndex.correct.{u_1} {α : Type u_1} (R : α → α → Prop) [DecidableRel R]
+  (anti : ∀ (a b : α), R a b → R b a → a = b) {L : List α} (ord : List.Pairwise R L) {x : α} (hx : x ∈ L) :
+  (Equilibrium.KeyIndex.find R L x).slot < L.length ∧ L[(Equilibrium.KeyIndex.find R L x).slot]? = some x
+Equilibrium.KeyIndex.time_bound.{u_1} {α : Type u_1} (R : α → α → Prop) [DecidableRel R] (L : List α) (x : α) :
+  (Equilibrium.KeyIndex.find R L x).time ≤ 16 * (L.length.log2 + 1)
+Equilibrium.Worklist.correct.{u_1} {V : Type u_1} [DecidableEq V] (adj : V → List V) (roots : List V) (D : Finset V)
+  (hr : ∀ v ∈ roots, v ∈ D) (ha : ∀ v ∈ D, ∀ w ∈ adj v, w ∈ D) (v : V) :
+  v ∈ (Equilibrium.Worklist.search adj roots D).marks ↔ ∃ r ∈ roots, Relation.ReflTransGen (fun i j => j ∈ adj i) r v
+Equilibrium.Worklist.time_bound.{u_1} {V : Type u_1} [DecidableEq V] (adj : V → List V) (roots : List V) (D : Finset V)
+  (hr : ∀ v ∈ roots, v ∈ D) (ha : ∀ v ∈ D, ∀ w ∈ adj v, w ∈ D) :
+  (Equilibrium.Worklist.search adj roots D).steps ≤ 16 * (1 + roots.length + D.card + ∑ v ∈ D, (adj v).length)
+Equilibrium.Worklist.space_bound.{u_1} {V : Type u_1} [DecidableEq V] (adj : V → List V) (roots : List V) (D : Finset V)
+  (hr : ∀ v ∈ roots, v ∈ D) (ha : ∀ v ∈ D, ∀ w ∈ adj v, w ∈ D) :
+  (Equilibrium.Worklist.search adj roots D).peak ≤ 16 * (1 + roots.length + D.card + ∑ v ∈ D, (adj v).length)
+Equilibrium.Fast.correct.{u_1} {T : Type u_1} [Fintype T] [LinearOrder T] (D : Equilibrium.Lines T) :
+  Equilibrium.Fast.accept D = true ↔ D.graph.accepts
+Equilibrium.Fast.search_cost.{u_1} {T : Type u_1} [Fintype T] [LinearOrder T] (D : Equilibrium.Lines T) :
+  (Equilibrium.Fast.run D).steps ≤ 16 * Equilibrium.Fast.scanUnits D ∧
+    (Equilibrium.Fast.run D).peak ≤ 16 * Equilibrium.Fast.scanUnits D
+Equilibrium.Fast.lengths.{u_1} {T : Type u_1} [Fintype T] [LinearOrder T] (D : Equilibrium.Lines T) :
+  (Equilibrium.Fast.edges D).length ≤ 2 * Fintype.card T + 12 * Fintype.card T ^ 2 ∧
+    (Equilibrium.Fast.queries D).length = 2 * Fintype.card T + 2 * (Equilibrium.Fast.edges D).length
+Equilibrium.Fast.theorem2.{u_1} {T : Type u_1} [Fintype T] [LinearOrder T] [ne : Nonempty T]
+  (M : Equilibrium.Market T) :
+  (Equilibrium.Fast.accept M.lines = true ↔ M.equilibrium) ∧
+    Equilibrium.Fast.time M.lines ≤ 12000 * Fintype.card T ^ 2 * ((Fintype.card T).log2 + 1) ∧
+      Equilibrium.Fast.words M.lines ≤ 4000 * Fintype.card T ^ 2
+Equilibrium.Certificates.general_iff {H T S : Type} [Fintype H] [Fintype T] [Fintype S] (p w : T → S → ℚ)
+  (m : H → T → ℚ) [Nonempty S] [Nonempty T] (hp : ∀ (t : T) (i : S), 0 < p t i) :
+  Equilibrium.Certificates.General p w m hp ↔
+    ∃ b, Equilibrium.Certificates.verifies (Equilibrium.Certificates.generalTable p w m) b
+Equilibrium.Certificates.separable_iff {H T S : Type} [Fintype H] [Fintype T] [Fintype S] (p w : T → S → ℚ)
+  (m : H → T → ℚ) (π : T → S → ℚ) (eu strict : Bool) (hp : ∀ (t : T) (i : S), 0 < p t i)
+  (hπ : ∀ (t : T) (i : S), 0 < π t i) :
+  Equilibrium.Certificates.Separable p w m π eu strict ↔
+    ∃ b, Equilibrium.Certificates.verifies (Equilibrium.Certificates.sepTable p w (some m) π eu strict) b
+Equilibrium.Certificates.hidden_iff {T S : Type} [Fintype T] [Fintype S] (H : Type) [Fintype H] (p w : T → S → ℚ)
+  (π : S → ℚ) (hp : ∀ (t : T) (i : S), 0 < p t i) (hπ : ∀ (i : S), 0 < π i) :
+  Equilibrium.CommonBeliefs.Rational H (Equilibrium.Certificates.reals p) (fun i => ↑(π i))
+      (Equilibrium.Certificates.reals w) ↔
+    ∃ b, Equilibrium.Certificates.verifies (Equilibrium.Certificates.sepTable p w none (fun x => π) true true) b
+Equilibrium.Certificates.general_width {H T S : Type} {p w : T → S → ℚ} {m : H → T → ℚ} {d : ℕ} (hd : 1 ≤ d)
+  (hp : Equilibrium.Certificates.InputWidth d p) (hw : Equilibrium.Certificates.InputWidth d w)
+  (hm : Equilibrium.Certificates.InputWidth d m) (b : Equilibrium.Certificates.GeneralRows H T S → Bool) :
+  (Equilibrium.Certificates.compile (Equilibrium.Certificates.generalTable p w m) b).Fits (d + d + 1)
+Equilibrium.Certificates.sep_width {H T S : Type} {p w π : T → S → ℚ} {d : ℕ} (hd : 1 ≤ d)
+  (hp : Equilibrium.Certificates.InputWidth d p) (hw : Equilibrium.Certificates.InputWidth d w) {y : Option (H → T → ℚ)}
+  (hy : ∀ (a : H → T → ℚ), y = some a → Equilibrium.Certificates.InputWidth d a)
+  (hπ : Equilibrium.Certificates.InputWidth d π) (eu strict : Bool)
+  (b : Equilibrium.Certificates.SepRows H T S → Bool) :
+  (Equilibrium.Certificates.compile (Equilibrium.Certificates.sepTable p w y π eu strict) b).Fits (4 * d + 1)
+Equilibrium.Certificates.LP.Fits.encode {d : ℕ} {I J : Type} {P : Equilibrium.Certificates.LP I J} (h : P.Fits d) :
+  ∃ z,
+    (∀ (i : I) (j : Option J), Equilibrium.Certificates.signed (z i j).2 ≠ 0) ∧
+      (∀ (i : I) (j : J), Equilibrium.Certificates.read (z i (some j)) = P.A i j) ∧
+        ∀ (i : I), Equilibrium.Certificates.read (z i none) = P.b i
+Equilibrium.Certificates.polynomial_packet {h t s d n r l : ℕ} (hn : 1 ≤ n) (hh : h ≤ n) (ht : t ≤ n) (hs : s ≤ n)
+  (hd : d ≤ n) (hl : l ≤ 4 * d + 1)
+  (hr : r = Equilibrium.Certificates.generalBits h t s ∨ r = Equilibrium.Certificates.sepBits h t s) :
+  r ≤ 5 * n ^ 5 ∧ Equilibrium.Certificates.packetBits r (Equilibrium.Certificates.varCount h t s) l ≤ 533 * n ^ 9
+Equilibrium.Certificates.Fields.general_matrix {H T S : Type} (x : Equilibrium.Certificates.Fields.Data H T S)
+  (b : Equilibrium.Certificates.GeneralRows H T S → Bool) :
+  Equilibrium.Certificates.Fields.matrix x Equilibrium.Certificates.Fields.gen b =
+    Equilibrium.Certificates.compile (Equilibrium.Certificates.generalTable x.p x.w x.m) b
+Equilibrium.Certificates.Fields.separable_matrix {H T S : Type} (x : Equilibrium.Certificates.Fields.Data H T S)
+  (o eu strict : Bool) (b : Equilibrium.Certificates.SepRows H T S → Bool) :
+  Equilibrium.Certificates.Fields.matrix x (Equilibrium.Certificates.Fields.sep o eu strict) b =
+    Equilibrium.Certificates.compile
+      (Equilibrium.Certificates.sepTable x.p x.w (if o = true then some x.m else none) x.π eu strict) b
+Equilibrium.Certificates.Fields.cost_bound {H T S : Type} (p : Equilibrium.Certificates.Fields.Arms H T S) :
+  Equilibrium.Certificates.Fields.cost p ≤ 9
+Equilibrium.Certificates.Fields.work_bound {H T S R : Type} [Fintype R] [Fintype H] [Fintype T] [Fintype S]
+  (A : R → Bool → Equilibrium.Certificates.Fields.Rule H T S) (b : R → Bool) :
+  Equilibrium.Certificates.Fields.work A b ≤
+    (Fintype.card R * 2 + 1) * ((Fintype.card (Equilibrium.Certificates.Var H T S) + 2) * 9)
+Equilibrium.Complexity.matrix_length {d : ℕ} {I J : Type} [Fintype I] [Fintype J] {P : Equilibrium.Certificates.LP I J}
+  (h : P.Fits d) :
+  List.length (Equilibrium.Complexity.lpWord P) ≤
+    Fintype.card I + 1 + (Fintype.card J + 1) + Fintype.card I * (4 * d + 7 + Fintype.card J * (4 * d + 7))
+Equilibrium.Complexity.bit_bounds {H S : Type} [Fintype H] [Fintype S] (a : Equilibrium.Complexity.Model)
+  (x : Equilibrium.Complexity.Sample H S) (b : (Equilibrium.Complexity.test a x).R → Bool) :
+  Fintype.card (Equilibrium.Complexity.test a x).R ≤ 5 * Equilibrium.Complexity.N a x ^ 5 ∧
+    List.length
+        (Equilibrium.Complexity.lpWord (Equilibrium.Certificates.compile (Equilibrium.Complexity.test a x).A b)) ≤
+      Equilibrium.Complexity.lpLimit (Equilibrium.Complexity.N a x)
+Equilibrium.Complexity.Poly.trace {f : Equilibrium.Complexity.Word → Equilibrium.Complexity.Word}
+  (hf : Equilibrium.Complexity.Poly f) :
+  ∃ p c k,
+    ∀ (x : Equilibrium.Complexity.Word),
+      ∃ t, p.Trace x (f x) t ∧ t.sum ≤ Equilibrium.Complexity.budget c k (List.length x)
+Equilibrium.Complexity.Poly.output_length {f : Equilibrium.Complexity.Word → Equilibrium.Complexity.Word}
+  (hf : Equilibrium.Complexity.Poly f) :
+  ∃ c k, ∀ (x : Equilibrium.Complexity.Word), List.length (f x) ≤ Equilibrium.Complexity.budget c k (List.length x)
+Equilibrium.Complexity.InNP.verifier_time.{u} {X : Type u} {P : Equilibrium.Complexity.Language X}
+  (h : Equilibrium.Complexity.InNP P) :
+  ∃ c k d l p,
+    (∀ (x : X),
+        P.yes x ↔
+          ∃ z t,
+            List.length z ≤ Equilibrium.Complexity.budget c k (List.length (P.code x)) ∧
+              p.Trace (Equilibrium.Complexity.pair (P.code x) z) [true] t) ∧
+      ∀ (x : X) (z : Equilibrium.Complexity.Word),
+        List.length z ≤ Equilibrium.Complexity.budget c k (List.length (P.code x)) →
+          ∃ y t,
+            p.Trace (Equilibrium.Complexity.pair (P.code x) z) y t ∧
+              t.sum ≤ Equilibrium.Complexity.budget d l (List.length (P.code x))
+Equilibrium.Complexity.Reduces.trans.{u, v, w} {X : Type u} {Y : Type v} {Z : Type w}
+  {P : Equilibrium.Complexity.Language X} {Q : Equilibrium.Complexity.Language Y}
+  {R : Equilibrium.Complexity.Language Z} (h : Equilibrium.Complexity.Reduces P Q)
+  (g : Equilibrium.Complexity.Reduces Q R) : Equilibrium.Complexity.Reduces P R
+Equilibrium.Complexity.correct {H S : Type} [Fintype H] [Fintype S] [Nonempty S] (a : Equilibrium.Complexity.Model)
+  (x : Equilibrium.Complexity.Sample H S) :
+  (Equilibrium.Complexity.market H S a).yes x ↔
+    ∃ b, Equilibrium.Certificates.verifies (Equilibrium.Complexity.test a x).A b
+Equilibrium.Complexity.inNP {H S : Type} [Fintype H] [Fintype S] [Nonempty S] (a : Equilibrium.Complexity.Model)
+  (lp : Equilibrium.Complexity.PolynomialLP) (hw : Equilibrium.Complexity.Compiler H S a) :
+  Equilibrium.Complexity.InNP (Equilibrium.Complexity.market H S a)
+Equilibrium.Complexity.Design.read {v c : ℕ} {H S : Type} [Fintype H] [Fintype S] {a : Equilibrium.Complexity.Model}
+  (d : Equilibrium.Complexity.Design H S v c) (h : d.Local a) (G : Equilibrium.Complexity.Form v c) :
+  (d.lookup a).apply G = Equilibrium.Complexity.Sample.code a (d.sample G)
+Equilibrium.Complexity.table_length {v c d : ℕ} {S H : Type} [Fintype S] [Fintype H]
+  {D : Equilibrium.Complexity.Design H S v c} (a : Equilibrium.Complexity.Model) {t : ℕ} (ht : Fintype.card D.D ≤ t)
+  (h : Equilibrium.Complexity.BoundData D d) :
+  List.length (D.lookup a).code ≤ Equilibrium.Complexity.tableLimit v c (Fintype.card H) (Fintype.card S) t d
+Equilibrium.Complexity.karp {H S : Type} [Fintype H] [Fintype S] (d : Equilibrium.Complexity.Family H S)
+  (a : Equilibrium.Complexity.Model) [Nonempty S] (hl : Equilibrium.Complexity.LocalFamily d a)
+  (hc : Equilibrium.Complexity.Faithful d a) (read : Equilibrium.Complexity.TableReader)
+  (build : Equilibrium.Complexity.Prepare d a) :
+  Equilibrium.Complexity.Reduces Equilibrium.Complexity.sat (Equilibrium.Complexity.market H S a)
+Equilibrium.Complexity.classify {H S : Type} [Fintype H] [Fintype S] (d : Equilibrium.Complexity.Family H S)
+  (a : Equilibrium.Complexity.Model) [Nonempty S] (hl : Equilibrium.Complexity.LocalFamily d a)
+  (hc : Equilibrium.Complexity.Faithful d a) (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat)
+  (lp : Equilibrium.Complexity.PolynomialLP) (read : Equilibrium.Complexity.TableReader)
+  (build : Equilibrium.Complexity.Prepare d a) (write : Equilibrium.Complexity.Compiler H S a) :
+  Equilibrium.Complexity.Complete (Equilibrium.Complexity.market H S a)
+Equilibrium.ThreeAgents.PairPrices.realize {X C : Type} (F : Equilibrium.ThreeAgents.Formula X C) [Fintype X]
+  [Fintype C] (E : Type) [Fintype E] [Nonempty (Equilibrium.ThreeAgents.Date X C)] :
+  Equilibrium.ThreeAgents.Satisfiable F →
+    Equilibrium.Certificates.General Equilibrium.ThreeAgents.PairPrices.price
+      (Equilibrium.ThreeAgents.PairPrices.stock F E) (Equilibrium.ThreeAgents.PairPrices.money F E) ⋯
+Equilibrium.ThreeAgents.PairPrices.recover {X C : Type} (F : Equilibrium.ThreeAgents.Formula X C) [Fintype X]
+  [Fintype C] (E : Type) [Fintype E] [Nonempty (Equilibrium.ThreeAgents.Date X C)] :
+  Equilibrium.Certificates.General Equilibrium.ThreeAgents.PairPrices.price
+      (Equilibrium.ThreeAgents.PairPrices.stock F E) (Equilibrium.ThreeAgents.PairPrices.money F E) ⋯ →
+    Equilibrium.ThreeAgents.Satisfiable F
+Equilibrium.ThreeAgents.PairPrices.data {X C : Type} (F : Equilibrium.ThreeAgents.Formula X C) [Fintype X] [Fintype C]
+  (E : Type) [Fintype E] (t : Equilibrium.ThreeAgents.Date X C) (i : Bool) (h : Equilibrium.ThreeAgents.Person ⊕ E) :
+  let u := Equilibrium.ThreeAgents.Verifier.cap (Fintype.card X) (Fintype.card C) (Fintype.card E);
+  Equilibrium.ThreeAgents.Verifier.Small u (Equilibrium.ThreeAgents.PairPrices.price t i) ∧
+    Equilibrium.ThreeAgents.Verifier.Small u (Equilibrium.ThreeAgents.PairPrices.stock F E t i) ∧
+      Equilibrium.ThreeAgents.Verifier.Small u (Equilibrium.ThreeAgents.PairPrices.money F E h t)
+Equilibrium.ThreeAgents.PairPrices.replicated_data {X C : Type} (F : Equilibrium.ThreeAgents.Formula X C) [Fintype X]
+  [Fintype C] (E : Type) [Fintype E] (n : ℕ) (t : Equilibrium.ThreeAgents.Date X C)
+  (i : Equilibrium.ThreeAgents.Verifier.Replication.Goods n) (h : Equilibrium.ThreeAgents.Person ⊕ E) :
+  let d := (n + 1) * Equilibrium.ThreeAgents.Verifier.cap (Fintype.card X) (Fintype.card C) (Fintype.card E);
+  Equilibrium.ThreeAgents.Verifier.Small d
+      (Equilibrium.ThreeAgents.Verifier.Replication.prices n Equilibrium.ThreeAgents.PairPrices.price t i) ∧
+    Equilibrium.ThreeAgents.Verifier.Small d
+        (Equilibrium.ThreeAgents.Verifier.Replication.supplies n (Equilibrium.ThreeAgents.PairPrices.stock F E) t i) ∧
+      Equilibrium.ThreeAgents.Verifier.Small d
+        (Equilibrium.ThreeAgents.Verifier.Replication.incomes n (Equilibrium.ThreeAgents.PairPrices.money F E) h t)
+Equilibrium.ThreeAgents.Verifier.Replication.general_replication {H T : Type} [Fintype H] [Fintype T] (n : ℕ)
+  (p w : T → Bool → ℚ) (m : H → T → ℚ) (hp : ∀ (t : T) (i : Bool), 0 < p t i) :
+  Equilibrium.Certificates.General (Equilibrium.ThreeAgents.Verifier.Replication.prices n p)
+      (Equilibrium.ThreeAgents.Verifier.Replication.supplies n w)
+      (Equilibrium.ThreeAgents.Verifier.Replication.incomes n m) ⋯ ↔
+    Equilibrium.Certificates.General p w m hp
+Equilibrium.Complexity.Strong.signed_low {X C : Type} [Fintype X] [Fintype C]
+  (G : Equilibrium.ThreeAgents.Verifier.Signed X C) [Nonempty (Equilibrium.ThreeAgents.Date X C)] (k n : ℕ) :
+  Equilibrium.Reductions.Selection.ThreeSAT G ↔
+    Equilibrium.Certificates.General
+      (Equilibrium.ThreeAgents.Verifier.Replication.prices n Equilibrium.ThreeAgents.PairPrices.price)
+      (Equilibrium.ThreeAgents.Verifier.Replication.supplies n
+        (Equilibrium.ThreeAgents.PairPrices.stock (Equilibrium.ThreeAgents.Verifier.fromSAT G) (Fin k)))
+      (Equilibrium.ThreeAgents.Verifier.Replication.incomes n
+        (Equilibrium.ThreeAgents.PairPrices.money (Equilibrium.ThreeAgents.Verifier.fromSAT G) (Fin k)))
+      ⋯
+Equilibrium.Complexity.Four.projection3 (v c n : ℕ) :
+  Equilibrium.Complexity.ProjectionBound (Equilibrium.Complexity.Four.design n v c) Equilibrium.Complexity.Model.general
+    (4 * Equilibrium.Reductions.D.RankSize.signedLimit (v + 1) (c + 1) + 3)
+    (Equilibrium.Reductions.D.RankVerifier.magnitude (v + 1) (c + 1) n)
+Equilibrium.Complexity.Strong.projection4Low (v c k n : ℕ) :
+  Equilibrium.Complexity.ProjectionBound (Equilibrium.Complexity.Strong.lowDesign k n v c)
+    Equilibrium.Complexity.Model.general (v + 1 + 7 * (c + 1))
+    ((n + 1) * Equilibrium.ThreeAgents.Verifier.cap (v + 1) (c + 1) k)
+Equilibrium.Complexity.TwoGoods.projection4 (v c k n : ℕ) :
+  Equilibrium.Complexity.ProjectionBound (Equilibrium.Complexity.TwoGoods.expanded k n v c)
+    Equilibrium.Complexity.Model.general (v + 1 + 7 * (c + 1))
+    ((n + 1) * Equilibrium.ThreeAgents.Verifier.cap (v + 1) (c + 1) k)
+Equilibrium.Complexity.TwoGoods.projection5 (v c k : ℕ) (eu strict : Bool) :
+  Equilibrium.Complexity.ProjectionBound (Equilibrium.Complexity.TwoGoods.design k v c)
+    (Equilibrium.Complexity.Model.separable eu strict) (v + 1 + 7 * (c + 1))
+    (Equilibrium.ThreeAgents.Verifier.cap (v + 1) (c + 1) k)
+Equilibrium.Complexity.Multi.projection6 (v c k n : ℕ) (eu strict : Bool) :
+  Equilibrium.Complexity.ProjectionBound (Equilibrium.Complexity.Multi.design k n v c)
+    (Equilibrium.Complexity.Model.separable eu strict)
+    (Equilibrium.Reductions.K.More.Encoded.signedDates (v + 1) (c + 1))
+    (Equilibrium.Reductions.K.More.Encoded.signedDigits (v + 1) (c + 1) k n)
+Equilibrium.Complexity.Hidden.projection9 (v c k n : ℕ) :
+  Equilibrium.Complexity.ProjectionBound (Equilibrium.Complexity.Hidden.design k n v c)
+    Equilibrium.Complexity.Model.hidden (8 * (v + 1) + 20 * (c + 1) + 8 + k)
+    (Equilibrium.Reductions.N.Large.signedDigits (v + 1) (c + 1) k n)
+Equilibrium.Complexity.Four.theorem3 (n : ℕ) (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat)
+  (lp : Equilibrium.Complexity.PolynomialLP) (read : Equilibrium.Complexity.TableReader)
+  (build : Equilibrium.Complexity.Prepare (Equilibrium.Complexity.Four.design n) Equilibrium.Complexity.Model.general)
+  (write :
+    Equilibrium.Complexity.Compiler Bool (Equilibrium.Reductions.D.Replication.Goods n)
+      Equilibrium.Complexity.Model.general) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.market Bool (Equilibrium.Reductions.D.Replication.Goods n)
+      Equilibrium.Complexity.Model.general)
+Equilibrium.Complexity.Four.restricted3 (n : ℕ) (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat)
+  (lp : Equilibrium.Complexity.PolynomialLP) (read : Equilibrium.Complexity.TableReader)
+  (build : Equilibrium.Complexity.Prepare (Equilibrium.Complexity.Four.design n) Equilibrium.Complexity.Model.general)
+  (write :
+    Equilibrium.Complexity.Compiler Bool (Equilibrium.Reductions.D.Replication.Goods n)
+      Equilibrium.Complexity.Model.general) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.restricted Equilibrium.Complexity.Model.general Equilibrium.Complexity.UnitMarket)
+Equilibrium.Complexity.TwoGoods.theorem4 (k n : ℕ) (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat)
+  (lp : Equilibrium.Complexity.PolynomialLP) (read : Equilibrium.Complexity.TableReader)
+  (build :
+    Equilibrium.Complexity.Prepare (Equilibrium.Complexity.TwoGoods.expanded k n) Equilibrium.Complexity.Model.general)
+  (write :
+    Equilibrium.Complexity.Compiler (Equilibrium.Complexity.TwoGoods.Agents k)
+      (Equilibrium.ThreeAgents.Verifier.Replication.Goods n) Equilibrium.Complexity.Model.general) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.market (Equilibrium.Complexity.TwoGoods.Agents k)
+      (Equilibrium.ThreeAgents.Verifier.Replication.Goods n) Equilibrium.Complexity.Model.general)
+Equilibrium.Complexity.Strong.strong4 (k n : ℕ) (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat)
+  (lp : Equilibrium.Complexity.PolynomialLP) (read : Equilibrium.Complexity.TableReader)
+  (build :
+    Equilibrium.Complexity.Prepare (Equilibrium.Complexity.Strong.lowDesign k n) Equilibrium.Complexity.Model.general)
+  (write :
+    Equilibrium.Complexity.Compiler (Equilibrium.Complexity.TwoGoods.Agents k)
+      (Equilibrium.ThreeAgents.Verifier.Replication.Goods n) Equilibrium.Complexity.Model.general) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.restricted Equilibrium.Complexity.Model.general (Equilibrium.Complexity.Strong.Low k n))
+Equilibrium.Complexity.TwoGoods.theorem5 (k : ℕ) (eu strict : Bool)
+  (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat) (lp : Equilibrium.Complexity.PolynomialLP)
+  (read : Equilibrium.Complexity.TableReader)
+  (build :
+    Equilibrium.Complexity.Prepare (Equilibrium.Complexity.TwoGoods.design k)
+      (Equilibrium.Complexity.Model.separable eu strict))
+  (write :
+    Equilibrium.Complexity.Compiler (Equilibrium.Complexity.TwoGoods.Agents k) Bool
+      (Equilibrium.Complexity.Model.separable eu strict)) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.market (Equilibrium.Complexity.TwoGoods.Agents k) Bool
+      (Equilibrium.Complexity.Model.separable eu strict))
+Equilibrium.Complexity.Strong.strong5 (k : ℕ) (eu strict : Bool)
+  (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat) (lp : Equilibrium.Complexity.PolynomialLP)
+  (read : Equilibrium.Complexity.TableReader)
+  (build :
+    Equilibrium.Complexity.Prepare (Equilibrium.Complexity.TwoGoods.design k)
+      (Equilibrium.Complexity.Model.separable eu strict))
+  (write :
+    Equilibrium.Complexity.Compiler (Equilibrium.Complexity.TwoGoods.Agents k) Bool
+      (Equilibrium.Complexity.Model.separable eu strict)) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.restricted (Equilibrium.Complexity.Model.separable eu strict)
+      (Equilibrium.Complexity.Strong.High k))
+Equilibrium.Complexity.Multi.theorem6 (k n : ℕ) (eu strict : Bool)
+  (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat) (lp : Equilibrium.Complexity.PolynomialLP)
+  (read : Equilibrium.Complexity.TableReader)
+  (build :
+    Equilibrium.Complexity.Prepare (Equilibrium.Complexity.Multi.design k n)
+      (Equilibrium.Complexity.Model.separable eu strict))
+  (write :
+    Equilibrium.Complexity.Compiler (Bool ⊕ Fin k) (Equilibrium.Reductions.Pos ⊕ Fin n)
+      (Equilibrium.Complexity.Model.separable eu strict)) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.market (Bool ⊕ Fin k) (Equilibrium.Reductions.Pos ⊕ Fin n)
+      (Equilibrium.Complexity.Model.separable eu strict))
+Equilibrium.Complexity.Multi.restricted6 (n : ℕ) (eu strict : Bool)
+  (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat) (lp : Equilibrium.Complexity.PolynomialLP)
+  (read : Equilibrium.Complexity.TableReader)
+  (build :
+    Equilibrium.Complexity.Prepare (Equilibrium.Complexity.Multi.design 0 n)
+      (Equilibrium.Complexity.Model.separable eu strict))
+  (write :
+    Equilibrium.Complexity.Compiler (Bool ⊕ Fin 0) (Equilibrium.Reductions.Pos ⊕ Fin n)
+      (Equilibrium.Complexity.Model.separable eu strict)) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.restricted (Equilibrium.Complexity.Model.separable eu strict)
+      Equilibrium.Complexity.UnitMarket)
+Equilibrium.Complexity.Hidden.theorem9 (k n : ℕ) (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat)
+  (lp : Equilibrium.Complexity.PolynomialLP) (read : Equilibrium.Complexity.TableReader)
+  (build :
+    Equilibrium.Complexity.Prepare (Equilibrium.Complexity.Hidden.design k n) Equilibrium.Complexity.Model.hidden)
+  (write :
+    Equilibrium.Complexity.Compiler (Equilibrium.Reductions.N.Large.People k) (Equilibrium.Reductions.N.Large.States n)
+      Equilibrium.Complexity.Model.hidden) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.market (Equilibrium.Reductions.N.Large.People k) (Equilibrium.Reductions.N.Large.States n)
+      Equilibrium.Complexity.Model.hidden)
+Equilibrium.Complexity.Hidden.restricted9 (k n : ℕ) (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat)
+  (lp : Equilibrium.Complexity.PolynomialLP) (read : Equilibrium.Complexity.TableReader)
+  (build :
+    Equilibrium.Complexity.Prepare (Equilibrium.Complexity.Hidden.design k n) Equilibrium.Complexity.Model.hidden)
+  (write :
+    Equilibrium.Complexity.Compiler (Equilibrium.Reductions.N.Large.People k) (Equilibrium.Reductions.N.Large.States n)
+      Equilibrium.Complexity.Model.hidden) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.restricted Equilibrium.Complexity.Model.hidden Equilibrium.Complexity.Hidden.Inverse)
+Equilibrium.ThreePartition.construct_market.{u_1} {H : Type u_1} [Fintype H] (a : H → ℕ) (m B : ℕ)
+  (hs : ∑ h, a h = (m + 2) * B) (hb : 0 < B) (ha : ∀ (i : H), 0 < a i) :
+  Equilibrium.ThreePartition.MarketPass (Equilibrium.ThreePartition.construct a m B hs hb) ↔
+    Equilibrium.ThreePartition.Nested (Equilibrium.ThreePartition.construct a m B hs hb)
+Equilibrium.ThreePartition.groups_iff.{u_1} {H : Type u_1} {m B : ℕ} {a : H → ℕ} [Fintype H]
+  (D : Equilibrium.ThreePartition.Target a (Fin (m + 1))) (hC : ∀ (i : Fin (m + 1)), D.C i = (m + 1 - ↑i) * B)
+  (hs : ∑ h, a h = (m + 2) * B) (hB : 0 < B) (ha : ∀ (h : H), B < 4 * a h ∧ 2 * a h < B) :
+  Equilibrium.ThreePartition.Nested D ↔ Equilibrium.ThreePartition.Groups a m B
+Equilibrium.ThreePartition.constant_iff {H K : Type} [Fintype H] [LinearOrder K] {a : H → ℕ}
+  (D : Equilibrium.ThreePartition.Target a K) {M : ℝ} {t : Equilibrium.ThreePartition.Date K → ℝ} (hM : 0 < M)
+  (ht : ∀ (i : Equilibrium.ThreePartition.Date K), 0 < t i ∧ t i < M)
+  (hr : ∀ (i : Equilibrium.ThreePartition.Date K), D.r i = (M - t i) / t i) [Fintype K]
+  [Nonempty (Equilibrium.ThreePartition.Date K)] :
+  Equilibrium.ThreePartition.MarketPass D ↔ Equilibrium.ThreePartition.ConstantEquilibrium D M t ht
+Equilibrium.ThreePartition.supplies_bounded {H : Type} [Fintype H] (a : H → ℕ) (m B : ℕ) (hs : ∑ h, a h = (m + 2) * B)
+  (hb : 0 < B) (i : Equilibrium.ThreePartition.Date (Fin (m + 1))) (g : Bool) :
+  Equilibrium.ThreePartition.BoundedInt (↑(Equilibrium.ThreePartition.pairM m) ^ 2 * Equilibrium.ThreePartition.total a)
+    (Equilibrium.ThreePartition.actualSupply (Equilibrium.ThreePartition.construct a m B hs hb)
+      (↑(Equilibrium.ThreePartition.pairM m)) (Equilibrium.ThreePartition.clock m) i g)
+Equilibrium.ThreePartition.proposition6_full {H : Type} [Fintype H] (a : H → ℕ) (m B : ℕ) (hs : ∑ h, a h = (m + 2) * B)
+  (hb : 0 < B) (ha : ∀ (h : H), B < 4 * a h ∧ 2 * a h < B) :
+  let M := ↑(Equilibrium.ThreePartition.pairM m);
+  let D := Equilibrium.ThreePartition.construct a m B hs hb;
+  let L := M ^ 2 * Equilibrium.ThreePartition.total a;
+  (Equilibrium.ThreePartition.ConstantEquilibrium D M (Equilibrium.ThreePartition.clock m) ⋯ ↔
+      Equilibrium.ThreePartition.Groups a m B) ∧
+    (∀ (i : Equilibrium.ThreePartition.Date (Fin (m + 1))),
+        Equilibrium.ThreePartition.actualPrice M (Equilibrium.ThreePartition.clock m) i false +
+            Equilibrium.ThreePartition.actualPrice M (Equilibrium.ThreePartition.clock m) i true =
+          M) ∧
+      (∀ (i : Equilibrium.ThreePartition.Date (Fin (m + 1))) (g : Bool),
+          Equilibrium.ThreePartition.BoundedInt L
+              (Equilibrium.ThreePartition.actualPrice M (Equilibrium.ThreePartition.clock m) i g) ∧
+            Equilibrium.ThreePartition.BoundedInt L
+              (Equilibrium.ThreePartition.actualSupply D M (Equilibrium.ThreePartition.clock m) i g)) ∧
+        ∀ (h : H), Equilibrium.ThreePartition.BoundedInt L (Equilibrium.ThreePartition.fixedIncome a M h)
+Equilibrium.Complexity.Poly.single {f : Equilibrium.Complexity.Word → Equilibrium.Complexity.Word} :
+  Equilibrium.Complexity.Poly f ↔ ∃ M a b, Equilibrium.Complexity.Clocked M a b f
+Equilibrium.Complexity.Reduces.machine.{u, v} {X : Type u} {Y : Type v} {P : Equilibrium.Complexity.Language X}
+  {Q : Equilibrium.Complexity.Language Y} (h : Equilibrium.Complexity.Reduces P Q) :
+  ∃ M a b f r, Equilibrium.Complexity.Clocked M a b f ∧ ∀ (x : X), f (P.code x) = Q.code (r x) ∧ (P.yes x ↔ Q.yes (r x))
+Equilibrium.Complexity.InNP.machine.{u} {X : Type u} {P : Equilibrium.Complexity.Language X}
+  (h : Equilibrium.Complexity.InNP P) :
+  ∃ M a b c k f,
+    Equilibrium.Complexity.Clocked M a b f ∧
+      ∀ (x : X),
+        P.yes x ↔
+          ∃ z,
+            List.length z ≤ Equilibrium.Complexity.budget c k (List.length (P.code x)) ∧
+              f (Equilibrium.Complexity.pair (P.code x) z) = [true]
+Equilibrium.Complexity.Stack.machine_correct {I : Type} [Fintype I] (i : I) (c : Equilibrium.Complexity.Stack.Cmd I)
+  [DecidableEq I] (w : Equilibrium.Complexity.Word) {t : Equilibrium.Complexity.Stack.Bank I} {n k : ℕ}
+  (h : Equilibrium.Complexity.Stack.Runs c (Equilibrium.Complexity.Stack.init i w) t n) (fuel : n < k) :
+  (Equilibrium.Complexity.Stack.machine i c).eval k w = some (t i)
+Equilibrium.Complexity.Stack.compilePartial {I : Type} [Fintype I] [DecidableEq I] (i : I)
+  (c : Equilibrium.Complexity.Stack.Cmd I) (a b : ℕ) :
+  ∃ f,
+    Equilibrium.Complexity.Poly f ∧
+      ∀ (w : Equilibrium.Complexity.Word) (t : Equilibrium.Complexity.Stack.Bank I) (n : ℕ),
+        Equilibrium.Complexity.Stack.Runs c (Equilibrium.Complexity.Stack.init i w) t n →
+          n ≤ Equilibrium.Complexity.budget a b (List.length w) → f w = t i
+Equilibrium.Complexity.Stack.normalize {f : Equilibrium.Complexity.Word → Equilibrium.Complexity.Word}
+  (hf : Equilibrium.Complexity.Poly f) :
+  ∃ I x di i cmd a b,
+    ∀ (w : Equilibrium.Complexity.Word),
+      ∃ t n,
+        Equilibrium.Complexity.Stack.Runs cmd (Equilibrium.Complexity.Stack.init i w) t n ∧
+          n ≤ Equilibrium.Complexity.budget a b (List.length w) ∧ t i = f w
+Equilibrium.Complexity.Poly.tabulate {f : Equilibrium.Complexity.Word → Equilibrium.Complexity.Word}
+  (hf : Equilibrium.Complexity.Poly f) :
+  ∃ g,
+    Equilibrium.Complexity.Poly g ∧
+      ∀ (n : ℕ) (w : Equilibrium.Complexity.Word),
+        g (Equilibrium.Complexity.pair (Equilibrium.Complexity.unary n) w) =
+          (List.ofFn fun i => f (Equilibrium.Complexity.pair w (Equilibrium.Complexity.unary ↑i))).flatten
+Equilibrium.Complexity.Poly.iterate {f : Equilibrium.Complexity.Word → Equilibrium.Complexity.Word}
+  (hf : Equilibrium.Complexity.Poly f) (a b : ℕ) :
+  ∃ g,
+    Equilibrium.Complexity.Poly g ∧
+      ∀ (n : ℕ) (w : Equilibrium.Complexity.Word),
+        (∀ j ≤ n,
+            List.length (f^[j] w) ≤
+              Equilibrium.Complexity.budget a b
+                (List.length (Equilibrium.Complexity.pair (Equilibrium.Complexity.unary n) w))) →
+          g (Equilibrium.Complexity.pair (Equilibrium.Complexity.unary n) w) = f^[n] w
+Equilibrium.Complexity.PT.trajectory.{u_1} {X : Type u_1} {x : X → Equilibrium.Complexity.Word} {n : X → ℕ}
+  {u : X → ℕ → Equilibrium.Complexity.Word} (initial : Equilibrium.Complexity.PT x fun i => u i 0)
+  (count : Equilibrium.Complexity.PN x n)
+  (step : Equilibrium.Complexity.PT (fun p => u p.fst ↑p.snd) fun p => u p.fst (↑p.snd + 1)) (a b : ℕ)
+  (bound :
+    ∀ (i : X),
+      ∀ j ≤ n i,
+        List.length (u i j) ≤
+          Equilibrium.Complexity.budget a b
+            (List.length (Equilibrium.Complexity.pair (Equilibrium.Complexity.unary (n i)) (u i 0)))) :
+  Equilibrium.Complexity.PT x fun i => u i (n i)
+Equilibrium.Complexity.Reader.reader_ok {v c : ℕ} (G : Equilibrium.Complexity.Form v c)
+  (L : Equilibrium.Complexity.Lookup v c) :
+  Equilibrium.Complexity.Reader.Cost Equilibrium.Complexity.Reader.reader
+    (Equilibrium.Complexity.Stack.init Equilibrium.Complexity.Reader.R.src
+      (Equilibrium.Complexity.pair (Equilibrium.Complexity.satWord G) L.code))
+    (Equilibrium.Complexity.Reader.s (L.apply G) [] (Equilibrium.Complexity.satWord G) [] [] [])
+    (Equilibrium.Complexity.budget 128 2
+      (List.length (Equilibrium.Complexity.pair (Equilibrium.Complexity.satWord G) L.code)))
+Equilibrium.Complexity.Reader.tableReader : Equilibrium.Complexity.TableReader
+Equilibrium.Complexity.BN.add {X : Type} {x : X → Equilibrium.Complexity.Word} {m n : X → ℕ}
+  (hm : Equilibrium.Complexity.BN x m) (hn : Equilibrium.Complexity.BN x n) :
+  Equilibrium.Complexity.BN x fun i => m i + n i
+Equilibrium.Complexity.BN.sub {X : Type} {x : X → Equilibrium.Complexity.Word} {m n : X → ℕ}
+  (hm : Equilibrium.Complexity.BN x m) (hn : Equilibrium.Complexity.BN x n) :
+  Equilibrium.Complexity.BN x fun i => m i - n i
+Equilibrium.Complexity.BN.mul {X : Type} {x : X → Equilibrium.Complexity.Word} {m n : X → ℕ}
+  (hm : Equilibrium.Complexity.BN x m) (hn : Equilibrium.Complexity.BN x n) :
+  Equilibrium.Complexity.BN x fun i => m i * n i
+Equilibrium.Complexity.BN.div {X : Type} {x : X → Equilibrium.Complexity.Word} {m n : X → ℕ}
+  (a : Equilibrium.Complexity.BN x m) (b : Equilibrium.Complexity.BN x n) :
+  Equilibrium.Complexity.BN x fun i => m i / n i
+Equilibrium.Complexity.BN.mod {X : Type} {x : X → Equilibrium.Complexity.Word} {m n : X → ℕ}
+  (a : Equilibrium.Complexity.BN x m) (b : Equilibrium.Complexity.BN x n) :
+  Equilibrium.Complexity.BN x fun i => m i % n i
+Equilibrium.Complexity.BN.gcd {X : Type} {x : X → Equilibrium.Complexity.Word} {m n : X → ℕ}
+  (a : Equilibrium.Complexity.BN x m) (b : Equilibrium.Complexity.BN x n) :
+  Equilibrium.Complexity.BN x fun i => (m i).gcd (n i)
+Equilibrium.Complexity.RQ.read {X : Type} {x : X → Equilibrium.Complexity.Word} {q : X → ℚ}
+  (h : Equilibrium.Complexity.PT x fun i => Equilibrium.Complexity.field (q i)) : Equilibrium.Complexity.RQ x q
+Equilibrium.Complexity.RQ.write {X : Type} {x : X → Equilibrium.Complexity.Word} {q : X → ℚ}
+  (h : Equilibrium.Complexity.RQ x q) (A : Equilibrium.Complexity.Arithmetic) :
+  Equilibrium.Complexity.PT x fun i => Equilibrium.Complexity.field (q i)
+Equilibrium.Complexity.RQ.power {X : Type} {x : X → Equilibrium.Complexity.Word} {m : X → ℕ}
+  (hm : Equilibrium.Complexity.PN x m) (b : ℕ) (A : Equilibrium.Complexity.Arithmetic) :
+  Equilibrium.Complexity.RQ x fun i => ↑b ^ m i
+Equilibrium.Complexity.arithmetic : Equilibrium.Complexity.Arithmetic
+Equilibrium.Complexity.scaledDifference : Equilibrium.Complexity.ScaledDifference
+Equilibrium.Complexity.compiler (H S : Type) [Fintype H] [Fintype S] (m : Equilibrium.Complexity.Model) :
+  Equilibrium.Complexity.Compiler H S m
+Equilibrium.Complexity.membership (H S : Type) [Fintype H] [Fintype S] [Nonempty S] (m : Equilibrium.Complexity.Model)
+  (lp : Equilibrium.Complexity.PolynomialLP) : Equilibrium.Complexity.InNP (Equilibrium.Complexity.market H S m)
+Equilibrium.Complexity.Nonuniform.counterexample (k n : ℕ) :
+  ∃ d,
+    Equilibrium.Complexity.LocalFamily d Equilibrium.Complexity.Model.general ∧
+      Equilibrium.Complexity.Faithful d Equilibrium.Complexity.Model.general ∧
+        (∀ (v c : ℕ) (G : Equilibrium.Complexity.Form v c),
+            (d v c).sample G = (Equilibrium.Complexity.Strong.lowDesign k n v c).sample G) ∧
+          (∀ (v c : ℕ),
+              Equilibrium.Complexity.ProjectionBound (d v c) Equilibrium.Complexity.Model.general (v + 1 + 7 * (c + 1))
+                ((n + 1) * Equilibrium.ThreeAgents.Verifier.cap (v + 1) (c + 1) k)) ∧
+            (∀ (v c : ℕ),
+                List.length ((d v c).lookup Equilibrium.Complexity.Model.general).code ≤
+                  Equilibrium.Complexity.tableLimit v c (Fintype.card (Equilibrium.Complexity.TwoGoods.Agents k))
+                    (Fintype.card (Equilibrium.ThreeAgents.Verifier.Replication.Goods n)) (v + 1 + 7 * (c + 1))
+                    ((n + 1) * Equilibrium.ThreeAgents.Verifier.cap (v + 1) (c + 1) k)) ∧
+              ¬Equilibrium.Complexity.Nonuniform.Writes d Equilibrium.Complexity.Model.general ∧
+                ¬Equilibrium.Complexity.Prepare d Equilibrium.Complexity.Model.general
+Equilibrium.Complexity.UniformD.prepare (n : ℕ) :
+  Equilibrium.Complexity.Prepare (Equilibrium.Complexity.UniformD.design n) Equilibrium.Complexity.Model.general
+Equilibrium.Complexity.Uniform.prepare (k n : ℕ) :
+  Equilibrium.Complexity.Prepare (Equilibrium.Complexity.Uniform.design k n) Equilibrium.Complexity.Model.general
+Equilibrium.Complexity.Uniform.prepareHigh (k : ℕ) (eu strict : Bool) :
+  Equilibrium.Complexity.Prepare (Equilibrium.Complexity.Uniform.highDesign k)
+    (Equilibrium.Complexity.Model.separable eu strict)
+Equilibrium.Complexity.UniformK.prepare (k n : ℕ) (eu strict : Bool) :
+  Equilibrium.Complexity.Prepare (Equilibrium.Complexity.UniformK.design k n)
+    (Equilibrium.Complexity.Model.separable eu strict)
+Equilibrium.Complexity.UniformN.prepare (k n : ℕ) :
+  Equilibrium.Complexity.Prepare (Equilibrium.Complexity.UniformN.design k n) Equilibrium.Complexity.Model.hidden
+Equilibrium.Complexity.UniformD.reduce3 (n : ℕ) :
+  Equilibrium.Complexity.Reduces Equilibrium.Complexity.sat
+    (Equilibrium.Complexity.market Bool (Equilibrium.Reductions.D.Replication.Goods n)
+      Equilibrium.Complexity.Model.general)
+Equilibrium.Complexity.Uniform.reduce4 (k n : ℕ) :
+  Equilibrium.Complexity.Reduces Equilibrium.Complexity.sat
+    (Equilibrium.Complexity.market (Equilibrium.Complexity.TwoGoods.Agents k)
+      (Equilibrium.ThreeAgents.Verifier.Replication.Goods n) Equilibrium.Complexity.Model.general)
+Equilibrium.Complexity.Uniform.reduce5 (k : ℕ) (eu strict : Bool) :
+  Equilibrium.Complexity.Reduces Equilibrium.Complexity.sat
+    (Equilibrium.Complexity.market (Equilibrium.Complexity.TwoGoods.Agents k) Bool
+      (Equilibrium.Complexity.Model.separable eu strict))
+Equilibrium.Complexity.UniformK.reduce6 (k n : ℕ) (eu strict : Bool) :
+  Equilibrium.Complexity.Reduces Equilibrium.Complexity.sat
+    (Equilibrium.Complexity.market (Bool ⊕ Fin k) (Equilibrium.Reductions.Pos ⊕ Fin n)
+      (Equilibrium.Complexity.Model.separable eu strict))
+Equilibrium.Complexity.UniformN.reduce9 (k n : ℕ) :
+  Equilibrium.Complexity.Reduces Equilibrium.Complexity.sat
+    (Equilibrium.Complexity.market (Equilibrium.Reductions.N.Large.People k) (Equilibrium.Reductions.N.Large.States n)
+      Equilibrium.Complexity.Model.hidden)
+Equilibrium.Complexity.UniformD.theorem3 (n : ℕ) (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat)
+  (lp : Equilibrium.Complexity.PolynomialLP) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.market Bool (Equilibrium.Reductions.D.Replication.Goods n)
+      Equilibrium.Complexity.Model.general)
+Equilibrium.Complexity.UniformD.restricted3 (n : ℕ) (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat)
+  (lp : Equilibrium.Complexity.PolynomialLP) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.restricted Equilibrium.Complexity.Model.general Equilibrium.Complexity.UnitMarket)
+Equilibrium.Complexity.Uniform.theorem4 (k n : ℕ) (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat)
+  (lp : Equilibrium.Complexity.PolynomialLP) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.market (Equilibrium.Complexity.TwoGoods.Agents k)
+      (Equilibrium.ThreeAgents.Verifier.Replication.Goods n) Equilibrium.Complexity.Model.general)
+Equilibrium.Complexity.Uniform.strong4 (k n : ℕ) (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat)
+  (lp : Equilibrium.Complexity.PolynomialLP) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.restricted Equilibrium.Complexity.Model.general (Equilibrium.Complexity.Strong.Low k n))
+Equilibrium.Complexity.Uniform.theorem5 (k : ℕ) (eu strict : Bool)
+  (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat) (lp : Equilibrium.Complexity.PolynomialLP) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.market (Equilibrium.Complexity.TwoGoods.Agents k) Bool
+      (Equilibrium.Complexity.Model.separable eu strict))
+Equilibrium.Complexity.Uniform.strong5 (k : ℕ) (eu strict : Bool)
+  (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat) (lp : Equilibrium.Complexity.PolynomialLP) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.restricted (Equilibrium.Complexity.Model.separable eu strict)
+      (Equilibrium.Complexity.Strong.High k))
+Equilibrium.Complexity.UniformK.theorem6 (k n : ℕ) (eu strict : Bool)
+  (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat) (lp : Equilibrium.Complexity.PolynomialLP) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.market (Bool ⊕ Fin k) (Equilibrium.Reductions.Pos ⊕ Fin n)
+      (Equilibrium.Complexity.Model.separable eu strict))
+Equilibrium.Complexity.UniformK.restricted6 (n : ℕ) (eu strict : Bool)
+  (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat) (lp : Equilibrium.Complexity.PolynomialLP) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.restricted (Equilibrium.Complexity.Model.separable eu strict)
+      Equilibrium.Complexity.UnitMarket)
+Equilibrium.Complexity.UniformN.theorem9 (k n : ℕ) (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat)
+  (lp : Equilibrium.Complexity.PolynomialLP) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.market (Equilibrium.Reductions.N.Large.People k) (Equilibrium.Reductions.N.Large.States n)
+      Equilibrium.Complexity.Model.hidden)
+Equilibrium.Complexity.UniformN.restricted9 (k n : ℕ) (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat)
+  (lp : Equilibrium.Complexity.PolynomialLP) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.restricted Equilibrium.Complexity.Model.hidden Equilibrium.Complexity.Hidden.Inverse)
+Equilibrium.Complexity.implementations :
+  Equilibrium.Complexity.TableReader ∧
+    (∀ (H S : Type) [inst : Fintype H] [inst_1 : Fintype S] (m : Equilibrium.Complexity.Model),
+        Equilibrium.Complexity.Compiler H S m) ∧
+      (∀ (n : ℕ),
+          Equilibrium.Complexity.Prepare (Equilibrium.Complexity.UniformD.design n)
+            Equilibrium.Complexity.Model.general) ∧
+        (∀ (k n : ℕ),
+            Equilibrium.Complexity.Prepare (Equilibrium.Complexity.Uniform.design k n)
+              Equilibrium.Complexity.Model.general) ∧
+          (∀ (k : ℕ) (eu strict : Bool),
+              Equilibrium.Complexity.Prepare (Equilibrium.Complexity.Uniform.highDesign k)
+                (Equilibrium.Complexity.Model.separable eu strict)) ∧
+            (∀ (k n : ℕ) (eu strict : Bool),
+                Equilibrium.Complexity.Prepare (Equilibrium.Complexity.UniformK.design k n)
+                  (Equilibrium.Complexity.Model.separable eu strict)) ∧
+              ∀ (k n : ℕ),
+                Equilibrium.Complexity.Prepare (Equilibrium.Complexity.UniformN.design k n)
+                  Equilibrium.Complexity.Model.hidden
+Equilibrium.Complexity.classifications (source : Equilibrium.Complexity.Complete Equilibrium.Complexity.sat)
+  (lp : Equilibrium.Complexity.PolynomialLP) :
+  (∀ (n : ℕ),
+      Equilibrium.Complexity.Complete
+        (Equilibrium.Complexity.market Bool (Equilibrium.Reductions.D.Replication.Goods n)
+          Equilibrium.Complexity.Model.general)) ∧
+    (∀ (k n : ℕ),
+        Equilibrium.Complexity.Complete
+          (Equilibrium.Complexity.market (Equilibrium.Complexity.TwoGoods.Agents k)
+            (Equilibrium.ThreeAgents.Verifier.Replication.Goods n) Equilibrium.Complexity.Model.general)) ∧
+      (∀ (k : ℕ) (eu strict : Bool),
+          Equilibrium.Complexity.Complete
+            (Equilibrium.Complexity.market (Equilibrium.Complexity.TwoGoods.Agents k) Bool
+              (Equilibrium.Complexity.Model.separable eu strict))) ∧
+        (∀ (k n : ℕ) (eu strict : Bool),
+            Equilibrium.Complexity.Complete
+              (Equilibrium.Complexity.market (Bool ⊕ Fin k) (Equilibrium.Reductions.Pos ⊕ Fin n)
+                (Equilibrium.Complexity.Model.separable eu strict))) ∧
+          ∀ (k n : ℕ),
+            Equilibrium.Complexity.Complete
+              (Equilibrium.Complexity.market (Equilibrium.Reductions.N.Large.People k)
+                (Equilibrium.Reductions.N.Large.States n) Equilibrium.Complexity.Model.hidden)
+Equilibrium.Complexity.restrictions (source : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat)
+  (lp : Equilibrium.Complexity.PolynomialLP) :
+  (∀ (n : ℕ),
+      Equilibrium.Complexity.Complete
+        (Equilibrium.Complexity.restricted Equilibrium.Complexity.Model.general Equilibrium.Complexity.UnitMarket)) ∧
+    (∀ (k n : ℕ),
+        Equilibrium.Complexity.Complete
+          (Equilibrium.Complexity.restricted Equilibrium.Complexity.Model.general
+            (Equilibrium.Complexity.Strong.Low k n))) ∧
+      (∀ (k : ℕ) (eu strict : Bool),
+          Equilibrium.Complexity.Complete
+            (Equilibrium.Complexity.restricted (Equilibrium.Complexity.Model.separable eu strict)
+              (Equilibrium.Complexity.Strong.High k))) ∧
+        (∀ (n : ℕ) (eu strict : Bool),
+            Equilibrium.Complexity.Complete
+              (Equilibrium.Complexity.restricted (Equilibrium.Complexity.Model.separable eu strict)
+                Equilibrium.Complexity.UnitMarket)) ∧
+          ∀ (k n : ℕ),
+            Equilibrium.Complexity.Complete
+              (Equilibrium.Complexity.restricted Equilibrium.Complexity.Model.hidden
+                Equilibrium.Complexity.Hidden.Inverse)

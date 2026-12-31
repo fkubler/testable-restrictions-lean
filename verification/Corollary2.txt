@@ -1,0 +1,6 @@
+Equilibrium.Complexity.corollary2_positive (k n : ℕ) (eu strict : Bool)
+  (satHard : Equilibrium.Complexity.Hard Equilibrium.Complexity.sat) (lp : Equilibrium.Complexity.PolynomialLP) :
+  Equilibrium.Complexity.Complete
+    (Equilibrium.Complexity.restricted (Equilibrium.Complexity.Model.separable eu strict) fun x =>
+      ∀ (h : Bool ⊕ Fin k) (t : x.T), 0 < x.m h t)
+'Equilibrium.Complexity.corollary2_positive' depends on axioms: [propext, Classical.choice, Quot.sound]

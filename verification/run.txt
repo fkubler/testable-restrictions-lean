@@ -1,0 +1,19 @@
+Paper
+  Felix Kübler, Tractability of testable restrictions on the equilibrium correspondence
+  Draft of December 30, 2026
+
+First run
+  Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+  mathlib v4.19.0, commit c44e0c8ee63ca166450922a373c7409c5d26b00b
+  The transcripts Statements.txt and CheckUniform.txt come from this run.
+
+Second run, macOS, December 31, 2026
+  Lean (version 4.19.0, arm64-apple-darwin23.6.0, commit 6caaee842e94, Release)
+  The same mathlib commit, freshly downloaded, with the prebuilt mathlib cache.
+  All project modules were compiled from source with "lake build", without warnings.
+  The audit, Statements.lean and CheckUniform.lean gave the output of the first run.
+  Corollary2.lean was added in this run.
+
+Sources
+  163 modules in Equilibrium/ and the root file Equilibrium.lean, unchanged since the first run.
+  Audit.lean: 164 project modules, 5369 theorem declarations.

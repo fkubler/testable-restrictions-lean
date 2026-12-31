@@ -1,0 +1,2 @@
+Scanned 164 project modules and 5369 theorem declarations (including generated helpers).
+Axioms used: [propext, Quot.sound, Classical.choice]
